@@ -11,8 +11,19 @@ type SlideStripProps = {
 };
 
 export function SlideStrip({ meta, baseUrl, slide, cues, chapters, onSeek }: SlideStripProps) {
-  const slides = Array.from({ length: meta.slides.count }, (_, index) => index + 1);
+  const count = Math.max(0, meta.slides.count);
+  // A 134-page deck must not mount 134 thumbnails. Keep a small window around
+  // the current page; the window follows the clock as the lecture advances.
+  const windowSize = Math.min(12, count);
+  const windowStart =
+    count <= windowSize
+      ? 1
+      : Math.min(Math.max(slide - Math.floor((windowSize - 1) / 2), 1), count - windowSize + 1);
+  const slides = Array.from({ length: windowSize }, (_, index) => windowStart + index);
   const chapterSlides = new Set(chapters.map((chapter) => chapter.slide).filter((n) => n > 1));
+  const baseLabel = `${count} frames${chapters.length ? ` · ${chapters.length} chapters` : ""}`;
+  const windowLabel =
+    windowSize === count ? baseLabel : `${baseLabel} · showing ${windowStart}–${windowStart + windowSize - 1}`;
 
   const goToSlide = (target: number) => {
     const at = firstTimeOfSlide(cues, target);
@@ -22,9 +33,7 @@ export function SlideStrip({ meta, baseUrl, slide, cues, chapters, onSeek }: Sli
   return (
     <nav className="filmstrip" aria-label="Slide filmstrip">
       <div className="filmstrip__meta">
-        <span>
-          {meta.slides.count} frames · {chapters.length} chapters
-        </span>
+        <span>{windowLabel}</span>
         <span className="filmstrip__hint">Click a frame to seek</span>
       </div>
       <div className="filmstrip__frames">

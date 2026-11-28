@@ -24,7 +24,7 @@ export function InfoPanel({ meta, pdfHref, onClose }: InfoPanelProps) {
         <p>{meta.source.instructor}</p>
         <p>
           One clock: the video's current time drives the slide, the transcript, and the
-          chapter list. Click a sentence to jump. Questions open in a new tab; your place
+          chapter list. Click a sentence to jump. Questions stay in the player; your place
           here is kept.
         </p>
         <a className="info-panel__pdf" href={pdfHref} download>

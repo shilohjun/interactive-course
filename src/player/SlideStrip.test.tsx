@@ -93,4 +93,23 @@ describe("SlideStrip", () => {
     );
     expect(container.querySelectorAll(".filmstrip__chapter")).toHaveLength(2);
   });
+
+  it("keeps a 134-page deck to a small window around the current page", () => {
+    render(
+      <SlideStrip
+        meta={{ ...META, slides: { count: 134, pdf: "slides.pdf" } }}
+        baseUrl="/course/"
+        slide={60}
+        cues={CUES}
+        chapters={CHAPTERS}
+        onSeek={vi.fn()}
+      />,
+    );
+    expect(screen.getAllByRole("button", { name: /^go to slide/i })).toHaveLength(12);
+    expect(screen.getByText(/showing 55–66/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go to slide 60" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
 });
