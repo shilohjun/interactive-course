@@ -21,6 +21,24 @@ export type Exercise = {
   url: string;
 };
 
+export type CheckpointOption = {
+  text: string;
+  correct?: boolean;
+  /** Shown when this particular wrong option is picked; never the answer itself. */
+  hint?: string;
+};
+
+/** A short multiple-choice check that sits on the board at a key moment. */
+export type Checkpoint = {
+  after_slide: number;
+  prompt: string;
+  options: CheckpointOption[];
+  /** One line shown once the right option is picked. */
+  explain: string;
+  /** Optional question handed to the tutor when the reader asks to go deeper. */
+  ask?: string;
+};
+
 export type ExplorableRef = {
   id: string;
   at: number;
@@ -54,6 +72,7 @@ export type Transcript = {
   cues: Cue[];
   exercises: Exercise[];
   explorables: ExplorableRef[];
+  checkpoints?: Checkpoint[];
 };
 
 export type ShelfCover = {

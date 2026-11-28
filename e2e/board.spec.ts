@@ -95,7 +95,8 @@ test("the board remembers where it was left", async ({ page }) => {
 test("the lecture video opens in the top-right corner and can be resized", async ({ page }) => {
   await ready(page);
 
-  await page.getByRole("button", { name: "Lecture video" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: /lecture video/i }).click();
   const pane = page.locator(".video-float");
   await expect(pane).toBeVisible();
 

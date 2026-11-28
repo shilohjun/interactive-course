@@ -42,12 +42,25 @@ const TRANSCRIPT: Transcript = {
     { start: 633, end: 726, slide: 10, text: "Linear methods handle huge data." },
     { start: 727, end: 840, slide: 11, text: "The fundamental equations are linear." },
   ],
+  // Left in on purpose: the player must ignore an outbound exercise entry.
   exercises: [
     {
       after_slide: 3,
       label: "Start a question",
       problem: "linear-1",
       url: "http://101.33.230.189/?problem=linear-1",
+    },
+  ],
+  checkpoints: [
+    {
+      after_slide: 3,
+      prompt: "Geometrically, what does linear algebra study?",
+      options: [
+        { text: "Flat objects: points, lines and planes", correct: true },
+        { text: "Curved surfaces", hint: "Curved shapes only show up later." },
+      ],
+      explain: "The simplest geometric shapes, studied with the simplest equations.",
+      ask: "Why are planes the natural object here?",
     },
   ],
   explorables: [
@@ -127,30 +140,27 @@ describe("PlayerView", () => {
     expect(captions.querySelector('[aria-current="true"]')).toBeNull();
   });
 
-  it("offers the exercise on its configured slide and opens a new tab", async () => {
+  it("ignores exercise entries in the pack instead of jumping out of the player", () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
-    const { props } = setup({ time: 80 });
-    const link = screen.getByRole("link", { name: /start a question/i });
-    await userEvent.click(link);
-    expect(props.onPause).toHaveBeenCalled();
-    expect(open).toHaveBeenCalledWith(
-      "http://101.33.230.189/?problem=linear-1",
-      "_blank",
-      "noopener,noreferrer",
-    );
+    setup({ time: 80 });
+    expect(screen.queryByRole("link", { name: /start a question/i })).toBeNull();
+    expect(screen.queryByText(/101\.33\.230\.189/)).toBeNull();
+    expect(open).not.toHaveBeenCalled();
+    // The in-player checkpoint keeps that corner instead.
+    expect(screen.getByRole("complementary", { name: /checkpoint question/i })).toBeTruthy();
     open.mockRestore();
   });
 
-  it("lets the reader dismiss the exercise prompt for the lecture", async () => {
+  it("lets the reader dismiss a checkpoint for the lecture", async () => {
     const { rerender, props } = setup({ time: 80 });
-    const card = screen.getByRole("complementary", { name: /practice question/i });
+    const card = screen.getByRole("complementary", { name: /checkpoint question/i });
     await userEvent.click(within(card).getByRole("button", { name: /dismiss question/i }));
-    expect(screen.queryByRole("complementary", { name: /practice question/i })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: /checkpoint question/i })).toBeNull();
 
     // Leaving the slide and coming back does not bring the card back.
     rerender(<PlayerView {...props} time={300} />);
     rerender(<PlayerView {...props} time={80} />);
-    expect(screen.queryByRole("complementary", { name: /practice question/i })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: /checkpoint question/i })).toBeNull();
   });
 
   it("pauses for the explorable and restores time and play state on close", async () => {
@@ -161,5 +171,53 @@ describe("PlayerView", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: /close/i }));
     expect(props.onSeek).toHaveBeenCalledWith(300);
     expect(props.onPlay).toHaveBeenCalled();
+  });
+
+  it("opens the notes panel from the top bar", async () => {
+    setup();
+    await userEvent.click(screen.getByRole("button", { name: "Notes" }));
+    const notes = screen.getByRole("region", { name: /lecture notes/i });
+    expect(notes).toBeInTheDocument();
+    expect(within(notes).getByRole("textbox", { name: /lecture notes, markdown/i })).toBeInTheDocument();
+  });
+
+  it("moves Info and video into the More menu", async () => {
+    setup();
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Info" }));
+    expect(screen.getByRole("region", { name: /about this lecture/i })).toBeInTheDocument();
+  });
+
+  it("starts a presenter-paced tour at the beginning and moves to the transcript", async () => {
+    const { props } = setup();
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /guided tour/i }));
+
+    expect(props.onPause).toHaveBeenCalled();
+    expect(props.onSeek).toHaveBeenCalledWith(0);
+    expect(screen.getByRole("dialog", { name: /guided tour/i })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Next →" }));
+    expect(props.onSeek).toHaveBeenLastCalledWith(262);
+    expect(screen.getByRole("region", { name: /transcript/i })).toBeInTheDocument();
+  });
+
+  it("turns on the lens and closes it from its HUD", async () => {
+    setup();
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await userEvent.click(screen.getByRole("menuitemcheckbox", { name: /lens/i }));
+    expect(screen.getByText(/lens · 2×/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /close lens/i }));
+    expect(screen.queryByText(/lens · 2×/i)).toBeNull();
+  });
+
+  it("shows the real chapters in the recap and seeks from a row", async () => {
+    const { props } = setup();
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /recap/i }));
+    const recap = screen.getByRole("region", { name: /lecture recap/i });
+    expect(within(recap).getByRole("heading", { name: /5 chapters/i })).toBeInTheDocument();
+    await userEvent.click(within(recap).getByRole("button", { name: /light travels/i }));
+    expect(props.onSeek).toHaveBeenCalledWith(463);
   });
 });

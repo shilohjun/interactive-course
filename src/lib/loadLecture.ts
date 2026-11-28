@@ -15,7 +15,7 @@ export type LectureData = {
 
 export async function loadLecture(id: string): Promise<LectureData> {
   const base = `${import.meta.env.BASE_URL}course/lectures/${id}/`;
-  const [meta, transcript] = await Promise.all([
+  const [meta, rawTranscript] = await Promise.all([
     fetchJson<LectureMeta>(`${base}meta.json`),
     fetchJson<Transcript>(`${base}transcript.json`),
   ]);
@@ -23,9 +23,18 @@ export async function loadLecture(id: string): Promise<LectureData> {
   if (!meta || !Array.isArray(meta.chapters)) {
     throw new Error(`Lecture ${id} is missing its chapter list`);
   }
-  if (!transcript || !Array.isArray(transcript.cues)) {
+  if (!rawTranscript || !Array.isArray(rawTranscript.cues)) {
     throw new Error(`Lecture ${id} is missing its transcript`);
   }
+
+  // A pack may omit the optional lists entirely; normalise once here so the
+  // player never has to guard each lookup.
+  const transcript: Transcript = {
+    cues: rawTranscript.cues,
+    exercises: rawTranscript.exercises ?? [],
+    explorables: rawTranscript.explorables ?? [],
+    checkpoints: rawTranscript.checkpoints ?? [],
+  };
 
   return { meta, transcript };
 }

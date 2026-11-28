@@ -7522,5 +7522,103 @@
     }
   ],
   "exercises": [],
-  "explorables": []
+  "explorables": [],
+  "checkpoints": [
+    {
+      "after_slide": 12,
+      "prompt": "CLIP has two towers and no label set. What is its training objective doing?",
+      "options": [
+        {
+          "text": "Pulling matching image–text pairs together and pushing mismatched pairs apart",
+          "correct": true
+        },
+        {
+          "text": "Classifying every image into one of a fixed set of categories",
+          "hint": "That is ordinary supervised classification. CLIP never sees a label list — ask yourself what each image is being compared against."
+        },
+        {
+          "text": "Generating a caption for every image and scoring it with BLEU",
+          "hint": "That is generation plus text matching. CLIP generates nothing — look again at what its two towers produce."
+        },
+        {
+          "text": "Aligning each image with its depth map",
+          "hint": "Depth is not the second modality here. Which other modality is paired with the image?"
+        }
+      ],
+      "explain": "Map images into the text space with a contrastive objective: a matched pair is a positive, everything else in the batch is a negative. No per-class labels, so it scales to whatever text you have.",
+      "ask": "Why does a contrastive objective beat predicting a fixed label set for aligning vision and language?"
+    },
+    {
+      "after_slide": 40,
+      "prompt": "In the standard recipe for a multimodal LLM, which part does the reasoning?",
+      "options": [
+        {
+          "text": "A language LLM kept as the core decision-making module",
+          "correct": true
+        },
+        {
+          "text": "A vision encoder large enough to reason about the scene",
+          "hint": "The encoder turns pixels into features. Who decides what those features mean? Look at the arrows in the picture."
+        },
+        {
+          "text": "A diffusion model sitting in the middle",
+          "hint": "Diffusion is one kind of output, not the centre of the system."
+        },
+        {
+          "text": "A speech codec that tokenises every modality",
+          "hint": "That is one input path — and it appears in a later part of the lecture."
+        }
+      ],
+      "explain": "Language stays the pivot: encode each other modality, project it into the LLM's token space, and let the LLM do the reasoning.",
+      "ask": "Why keep language as the pivot instead of training one shared encoder for all modalities?"
+    },
+    {
+      "after_slide": 63,
+      "prompt": "The training recipe is given in one line. Which order is it?",
+      "options": [
+        {
+          "text": "Alignment first, instruction following second",
+          "correct": true
+        },
+        {
+          "text": "Instruction following first, alignment second",
+          "hint": "If the projector cannot yet speak the LLM's language, what would an instruction-tuning example even teach it?"
+        },
+        {
+          "text": "Pretrain every modality jointly from scratch",
+          "hint": "That is the expensive alternative the field did not take. What do we get for free by keeping a pretrained LLM?"
+        },
+        {
+          "text": "Freeze the LLM and train only the projector, forever",
+          "hint": "Freezing is part of stage one. What is stage two for?"
+        }
+      ],
+      "explain": "Align the projector first so the model can 'see', then instruction-tune so it follows what you ask. The slide adds the bigger point: data quality matters more than architecture.",
+      "ask": "Why must alignment come before instruction tuning?"
+    },
+    {
+      "after_slide": 85,
+      "prompt": "In residual vector quantization, what does each codebook after the first encode?",
+      "options": [
+        {
+          "text": "The residual — the error the previous stage left behind",
+          "correct": true
+        },
+        {
+          "text": "An independent second copy of the waveform",
+          "hint": "Then stacking codebooks would add nothing. Look at the word 'residual'."
+        },
+        {
+          "text": "The same coarse version again, at a lower volume",
+          "hint": "Repeating the coarse stage would refine nothing. What is left over after a coarse attempt?"
+        },
+        {
+          "text": "The pitch, while the first codebook holds the loudness",
+          "hint": "The split is not pitch versus loudness; it is coarse versus what is still missing."
+        }
+      ],
+      "explain": "The first codebook captures a coarse version; each later stage quantizes the remaining error. A handful of tokens then reconstructs the waveform well enough for an LLM to model.",
+      "ask": "Why does stacking residual codebooks work better than one very large codebook?"
+    }
+  ]
 }

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { CourseIndex, ShelfCard } from "../types";
 import { loadCourseIndex } from "../lib/loadCourse";
+import { beginOpenTransition } from "../lib/openTransition";
 
 function Cover({ card, active = false }: { card: ShelfCard; active?: boolean }) {
   const base = import.meta.env.BASE_URL;
@@ -69,6 +70,7 @@ export function CourseMapView({ data }: { data: CourseIndex }) {
   const [active, setActive] = useState(0);
   const [aboutOpen, setAboutOpen] = useState(false);
   const navigate = useNavigate();
+  const coverRef = useRef<HTMLButtonElement>(null);
   const total = data.shelf.length;
   const card = data.shelf[active];
   const left = data.shelf[(active + total - 1) % total];
@@ -79,7 +81,19 @@ export function CourseMapView({ data }: { data: CourseIndex }) {
   };
 
   const openActive = () => {
-    if (card.status === "live" && card.href) navigate(card.href);
+    if (card.status !== "live" || !card.href) return;
+    const rect = coverRef.current?.getBoundingClientRect();
+    const image = card.cover.src
+      ? `${import.meta.env.BASE_URL}${card.cover.src}`
+      : "";
+    if (rect && image) {
+      beginOpenTransition({
+        rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+        image,
+        title: card.title,
+      });
+    }
+    navigate(card.href);
   };
 
   useEffect(() => {
@@ -138,6 +152,7 @@ export function CourseMapView({ data }: { data: CourseIndex }) {
         </button>
 
         <button
+          ref={coverRef}
           type="button"
           className={`center-cover${card.status === "live" ? "" : " center-cover--soon"}`}
           onClick={openActive}
@@ -190,7 +205,14 @@ export function CourseMapView({ data }: { data: CourseIndex }) {
         <p className="shelf-sub">{card.title}</p>
         <p className="shelf-by">{card.instructor}</p>
         {card.status === "live" ? (
-          <a className="cta" href={`#${card.href}`}>
+          <a
+            className="cta"
+            href={`#${card.href}`}
+            onClick={(event) => {
+              event.preventDefault();
+              openActive();
+            }}
+          >
             Open lecture
           </a>
         ) : (

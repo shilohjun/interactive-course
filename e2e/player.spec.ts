@@ -31,7 +31,7 @@ test("the media clock drives slides, captions, and chapters", async ({ page }) =
   await expect(page.getByAltText(/slide 10 of 11/i)).toBeVisible();
 });
 
-test("the exercise opens a new tab without moving the lecture", async ({ page }) => {
+test("practice stays inside the player: nothing jumps to an external tutor", async ({ page }) => {
   await page.goto("/course/#/lecture/speyer-1a");
   await page.waitForFunction(() => {
     const element = document.querySelector("video");
@@ -48,12 +48,25 @@ test("the exercise opens a new tab without moving the lecture", async ({ page })
     };
   });
 
-  await expect(page.getByRole("link", { name: /start a question/i })).toBeVisible();
-  await page.getByRole("link", { name: /start a question/i }).click();
+  // Slide 3 used to open the external tutor. Nothing there now.
+  await expect(page.getByAltText(/slide 3 of 11/i)).toBeVisible();
+  await expect(page.getByRole("complementary", { name: /question/i })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /start a question/i })).toHaveCount(0);
+  await expect(page.locator('a[href*="101.33.230.189"]')).toHaveCount(0);
+
+  // Practice lives on the checkpoint slide, and solving it keeps the reader put.
+  await page.evaluate(() => {
+    const video = document.querySelector("video");
+    if (video) video.currentTime = 40;
+  });
+  const card = page.getByRole("complementary", { name: "Checkpoint question" });
+  await expect(card).toBeVisible();
+  await card.getByRole("button", { name: "5x + 3y + z = 7" }).click();
+  await expect(card.getByRole("status")).toContainText(/no squares, no products of variables/i);
   const opened = await page.evaluate(
     () => (window as unknown as { __opened: string[] }).__opened,
   );
-  expect(opened).toEqual(["http://101.33.230.189/?problem=LINALG1"]);
+  expect(opened).toEqual([]);
 });
 
 test("the explorable pauses, then restores time and play state", async ({ page }) => {

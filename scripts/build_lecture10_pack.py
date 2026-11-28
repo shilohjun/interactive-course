@@ -124,6 +124,11 @@ def write_pack(data: dict) -> None:
         },
     }
     transcript = {"cues": cues, "exercises": [], "explorables": []}
+    # Checkpoint wording is content, kept outside this script so rebuilding the
+    # cues never loses it.
+    checks = ROOT / "data" / "checkpoints" / "lecture-10.json"
+    if checks.exists():
+        transcript["checkpoints"] = json.loads(checks.read_text(encoding="utf-8"))
     (LECTURE / "meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

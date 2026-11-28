@@ -1,0 +1,74 @@
+[
+  {
+    "after_slide": 2,
+    "prompt": "Which of these is a linear equation?",
+    "options": [
+      {
+        "text": "5x + 3y + z = 7",
+        "correct": true
+      },
+      {
+        "text": "x² + y = 1",
+        "hint": "One variable is raised to a power other than the first. Which term breaks the rule?"
+      },
+      {
+        "text": "xy = 2",
+        "hint": "Two variables are multiplied together. The rule allowed one variable times a constant — does this have that shape?"
+      },
+      {
+        "text": "sin(x) = 0.5",
+        "hint": "The variable sits inside a function. Linear means first power times a constant, added up."
+      }
+    ],
+    "explain": "Each variable appears to the first power times a constant, and the terms are added. No squares, no products of variables, no functions of variables.",
+    "ask": "Why exactly does the term x·y stop an equation from being linear?"
+  },
+  {
+    "after_slide": 9,
+    "prompt": "The painter traces what he sees on a pane of glass. What is that operation?",
+    "options": [
+      {
+        "text": "A projection of the scene onto a plane",
+        "correct": true
+      },
+      {
+        "text": "A rotation of the subject around the painter",
+        "hint": "Nothing is turning. Where do the rays go, and where do they land?"
+      },
+      {
+        "text": "A scaling of the subject so it fits the frame",
+        "hint": "Scaling alone would keep distances proportional everywhere; here near and far objects shrink differently."
+      },
+      {
+        "text": "A translation of the subject to the origin",
+        "hint": "Nothing is being moved. The subject stays put — what changes is where the light lands."
+      }
+    ],
+    "explain": "Light travels in straight lines, so the scene lands on the glass as a projection. That is the geometry the course is about — flat, linear operations on space.",
+    "ask": "Is a pinhole-camera image a linear map of the scene? What changes with a lens?"
+  },
+  {
+    "after_slide": 11,
+    "prompt": "Newton's second law is 'linear'. What does that buy us?",
+    "options": [
+      {
+        "text": "Superposition: the response to a sum of forces is the sum of the responses",
+        "correct": true
+      },
+      {
+        "text": "The mass happens to be constant",
+        "hint": "Constant coefficients help, but what property lets you add two solutions and get another solution?"
+      },
+      {
+        "text": "Acceleration is a second derivative",
+        "hint": "Being a derivative does not by itself make an equation linear — a non-linear equation can have derivatives too."
+      },
+      {
+        "text": "Gravity is a weak force",
+        "hint": "Strength has nothing to do with linearity."
+      }
+    ],
+    "explain": "Linear means you can add solutions: two forces together give the two motions added. That is why the fundamental equations of nature are studied with linear algebra.",
+    "ask": "Why does superposition make a differential equation so much easier to solve?"
+  }
+]

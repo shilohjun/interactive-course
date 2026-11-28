@@ -22,8 +22,10 @@
   - **课件板可自由摆放**：默认贴合居中；拖动板面移动，右下角手柄缩放（锁课件比例），右上角 `Fit` 回到贴合。位置按讲座记在 `localStorage`；键盘 Shift+方向键移动、Alt+方向键缩放。
   - **字幕语言可切**：`EN` / `中` / `双语`，底部字幕条与 Transcript 面板各一组按钮；中文由 `scripts/translate_cues.py` 生成，缺翻译时该按钮不出现。
   - **官方录像可拖动缩放**：默认浮在板区右上角（不遮 Transcript），拖标题栏移动，右下角手柄调大小；位置与尺寸同样记忆。
+  - **关键节点有小练习题**：课件板左下角出现一道选择题；选错只给针对该选项的提示，不揭答案，可以再选；答对才给一句解释。题面存在 `data/checkpoints/<lecture>.json`。
+  - **苏格拉底式问答**：右侧 `Tutor` 面板，按当前页与前后几句字幕回答，只给提示和反问，不给最终答案。用读者自己的 DeepSeek Key，在浏览器里填、存在 `localStorage`，不进仓库也不进构建产物。
   - 进度存 `localStorage`，重新打开会回到上次位置。
-  - 练习入口叠在板上，新标签打开步步解；课程页保留进度。卡片右上角 `×` 可关掉，当次浏览内不再弹出（刷新后恢复）。
+- 练习全部留在播放器里：不再跳转到外部步步解，也不再有外链题卡。卡片右上角 `×` 可关掉，当次浏览内不再弹出（刷新后恢复）。
   - Info 面板里有 PDF 下载、完整署名与「一个时钟」说明。
 - **探索小样**「局部近似线性」：拖动切点、显示切线与误差、放大窗、Zoom in / Reset；打开时暂停主媒体，关闭后回到原秒并恢复播放。
 
@@ -93,6 +95,31 @@ python scripts/translate_cues.py <in.json> <out.json>   # 需 DEEPSEEK_API_KEY
 
 如果你的机器上挂着本地代理（`HTTPS_PROXY`），`scripts/fetch-media.sh` 里的 `curl` 可能因为代理节点不通而握手失败；此时 `unset HTTPS_PROXY` 或给 curl 加 `--noproxy '*'` 即可直连。
 
+## 练习题与苏格拉底式问答
+
+### 练习题（`checkpoints`）
+
+题面是内容不是代码，放在 [`data/checkpoints/`](data/checkpoints)：
+
+```bash
+python scripts/apply_checkpoints.py     # 合并进各讲的 transcript.json，并校验题面
+```
+
+脚本会检查：`after_slide` 落在页数内、每题恰好一个正确选项、每个错误选项都有 `hint`。任何一步改写了 `transcript.json`（`build_cues.py`、`build_lecture10_pack.py`）之后都要重跑一次；`build_lecture10_pack.py` 也会在写盘时自动带上。
+
+答题逻辑在 `src/player/CheckpointCard.tsx`：选错 → 显示该选项的 `hint` 并允许再选；选对 → 显示 `explain`、锁定选项、给出「Ask the tutor why」。同一页既有练习题又有探索小样时会撞位置（都在板左下），`content.test.ts` 会拦下这种配置。
+
+### Tutor 面板
+
+- **Key**：读者自己在面板里填，存 `localStorage` 的 `deepseek-api-key`。不写进仓库、不打进 `dist`、只发给 `api.deepseek.com`。按 `Forget key on this device` 可清除。
+- **模型**：`deepseek-chat`，流式输出（SSE），可中途 `Stop`。
+- **发给模型的内容**：讲题、讲者、当前页、当前章节，加上播放头前后各 4 句字幕；不整包上传 900 多条字幕。
+- **系统提示**里明确要求：不直接给最终答案、每次回复不超过 90 词、结尾只问一个问题、用学生所用的语言回答。
+- **失败处理**：401 说 Key 被拒并给「Change key」，402 说余额不足，429 说太频繁，网络不通单独提示（本地代理会拦掉直连）。
+- **成本**：每次提问约 1–2k 输入 token（上下文窗口固定），按 DeepSeek 现价每千次提问约几元人民币量级；不提问不花钱。
+
+浏览器直连需要对方接口允许 CORS——`api.deepseek.com` 目前允许（预检回 `access-control-allow-origin: <你的 origin>`），换供应商前先验这一条，否则整块功能会静默失败。
+
 翻页点来自逐帧比对（`scripts/detect_slides.py` 与 `scripts/inspect_frames.py`），当前值写在 `data/speyer-1a.timeline.json` 的 `slideStarts`：`[0, 33, 73, 107, 115, 167, 271, 399, 463, 631, 726]`。校对词表也在这个文件的 `fixes` 里，重跑不会丢。
 
 Speyer 视频没有任何字幕轨，英文字幕由 Whisper 生成后逐句校对。已知少量自动切句仍会在幻灯片切换处断开，属可接受范围；课程页的页与句同步不受影响。
@@ -118,10 +145,11 @@ Speyer 视频没有任何字幕轨，英文字幕由 Whisper 生成后逐句校�
 
 ## 已知限制
 
-- 练习 Deep link 的题号目前是占位 `LINALG1`，等步步解题库真 id 到位后替换。
+- 练习只在播放器内：`exercises`（外链题）两讲都是空数组，`ExerciseCard` 已删除；要恢复外跳得同时加数据与组件。
 - Speyer 1a 的字幕是 Whisper 自动转写后校对的；个别数学符号（如 `f′(x₀)`）在字幕里写作文字形式。Lecture 10 的字幕直接来自官方双语时间轴，不含此问题。
 - Speyer 1a 目前只有英文；前 10 句带示例中文。要全片中文字幕，跑 `scripts/translate_cues.py`（需 `DEEPSEEK_API_KEY`）。
-- Lecture 10 没有配练习题与探索小样（`exercises` / `explorables` 为空数组），只有讲解、翻页与双语字幕。
+- Lecture 10 没有配探索小样（`explorables` 为空数组），但有 4 道练习题；Speyer 1a 有 3 道（第 2、9、11 页）。
+- Tutor 需要读者自备 DeepSeek Key 和一条能直连 `api.deepseek.com` 的网络；没有 Key 时面板只显示填写卡，不影响看课。
 - 高亮做到「页级」；区域级高亮字段已预留（`highlight`），尚未实现。
 - MAT3007 完整课包仍在准备中；现在只有公开许可的封面第一页。
 - 移动端同样是一屏；桌面默认打开 Transcript，移动端默认收起先看板。手机上的 Transcript/Chapters/Info 是全屏面板，关闭后回到板。

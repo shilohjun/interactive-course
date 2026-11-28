@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+// This pack is a 107-minute, 122 MB file; seeking deep into it and decoding
+// 1080p needs more room than the default when the whole suite runs in parallel.
+test.setTimeout(90_000);
+
 async function open(page: import("@playwright/test").Page) {
   await page.goto("/course/#/lecture/lecture-10");
   await page.waitForFunction(() => {

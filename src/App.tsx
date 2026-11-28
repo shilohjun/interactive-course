@@ -1,6 +1,7 @@
 import { HashRouter, Route, Routes } from "react-router-dom";
 import { CourseMap } from "./map/CourseMap";
 import { PlayerPage } from "./player/PlayerPage";
+import { OpenTransition } from "./player/OpenTransition";
 
 export default function App() {
   return (
@@ -10,6 +11,7 @@ export default function App() {
         <Route path="/lecture/:id" element={<PlayerPage />} />
         <Route path="*" element={<CourseMap />} />
       </Routes>
+      <OpenTransition />
     </HashRouter>
   );
 }

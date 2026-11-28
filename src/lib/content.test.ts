@@ -16,6 +16,35 @@ const lecture10Transcript = readJson<Transcript>(
   "public/course/lectures/lecture-10/transcript.json",
 );
 
+/** Shared rules for the multiple-choice checks, applied to every pack. */
+function expectValidCheckpoints(
+  label: string,
+  deck: LectureMeta,
+  pack: Transcript,
+): void {
+  const checks = pack.checkpoints ?? [];
+  expect(checks.length).toBeGreaterThan(0);
+  const slides = checks.map((check) => check.after_slide);
+  expect(new Set(slides).size).toBe(slides.length);
+
+  for (const check of checks) {
+    expect(check.after_slide).toBeGreaterThanOrEqual(1);
+    expect(check.after_slide).toBeLessThanOrEqual(deck.slides.count);
+    expect(check.prompt.length).toBeGreaterThan(10);
+    expect(check.explain.length).toBeGreaterThan(10);
+
+    const correct = check.options.filter((option) => option.correct);
+    expect(correct, `${label} slide ${check.after_slide}: one right answer`).toHaveLength(1);
+    expect(check.options.length).toBeGreaterThanOrEqual(3);
+
+    for (const option of check.options) {
+      expect(option.text.length).toBeGreaterThan(0);
+      // A wrong option must say why it is wrong, and must not smuggle the answer in.
+      if (!option.correct) expect(option.hint).toBeTruthy();
+    }
+  }
+}
+
 describe("Speyer 1a course pack", () => {
   it("has an ordered chapter list inside the deck", () => {
     expect(meta.chapters).toHaveLength(6);
@@ -43,14 +72,26 @@ describe("Speyer 1a course pack", () => {
     expect(transcript.cues[transcript.cues.length - 1].end).toBeGreaterThan(830);
   });
 
-  it("links exactly one exercise and one explorable", () => {
-    expect(transcript.exercises).toHaveLength(1);
-    expect(transcript.exercises[0].url).toMatch(
-      /^http:\/\/101\.33\.230\.189\/\?problem=/,
-    );
+  it("keeps exactly one explorable and no outbound exercise links", () => {
     expect(transcript.explorables).toHaveLength(1);
     expect(transcript.explorables[0].module).toBe("approx-linear");
     expect(transcript.explorables[0].slide).toBe(6);
+    // Practice happens inside the player now: no jumping to an external tutor.
+    expect(transcript.exercises).toHaveLength(0);
+    for (const pack of [transcript, lecture10Transcript]) {
+      for (const exercise of pack.exercises) {
+        expect(exercise.url).toBe("");
+      }
+    }
+  });
+
+  it("ships well-formed checkpoints that do not collide with the explorable", () => {
+    expectValidCheckpoints("speyer-1a", meta, transcript);
+    const explorableSlide = transcript.explorables[0].slide;
+    for (const check of transcript.checkpoints ?? []) {
+      // The check card and the "try it" chip both sit bottom-left on the board.
+      expect(check.after_slide).not.toBe(explorableSlide);
+    }
   });
 });
 
@@ -93,6 +134,10 @@ describe("Lecture 10 course pack", () => {
     // Chinese lines are Chinese, not a copy of the English.
     expect(withChinese[0].text_zh).not.toBe(withChinese[0].text);
     expect(withChinese[0].text_zh).toMatch(/[\u4e00-\u9fff]/);
+  });
+
+  it("ships well-formed checkpoints", () => {
+    expectValidCheckpoints("lecture-10", lecture10, lecture10Transcript);
   });
 
   it("ships one slide image per page and a deck to download", () => {

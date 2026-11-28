@@ -1,5 +1,60 @@
 # 新增功能使用说明
 
+## 0.1 关键节点练习题（checkpoints）
+
+### 功能
+- 到指定页时，课件板左下角出现一道选择题。
+- **选错**：只显示该选项自己的 `hint`（一条更具体的反问），**不揭答案**，可以继续选。
+- **选对**：显示一句 `explain`，锁定选项，并给出「Ask the tutor why」把这道题直接交给 Tutor。
+- 练习全部在播放器内完成，没有外链、不打开新标签、不跳转到外部答疑站。
+- 右上角 `×` 关掉，当次浏览不再弹。
+
+### 数据
+`data/checkpoints/<lecture-id>.json`，合并进课包：
+
+```bash
+python scripts/apply_checkpoints.py            # 全部
+python scripts/apply_checkpoints.py speyer-1a  # 只跑一讲
+```
+
+每题的形状：
+
+```json
+{
+  "after_slide": 2,
+  "prompt": "Which of these is a linear equation?",
+  "options": [
+    { "text": "5x + 3y + z = 7", "correct": true },
+    { "text": "x² + y = 1", "hint": "One variable is raised to a power other than the first." }
+  ],
+  "explain": "Each variable appears to the first power times a constant.",
+  "ask": "Why exactly does the term x·y stop an equation from being linear?"
+}
+```
+
+校验在 `scripts/apply_checkpoints.py` 与 `src/lib/content.test.ts` 两处：页数范围内、恰好一个正确答案、每个错误选项必须有 hint、同一讲不重复占用同一页。
+
+## 0.2 苏格拉底式问答（Tutor 面板）
+
+### 功能
+- 右侧面板第四个 tab：Chapters / Transcript / **Tutor** / Info。
+- 按当前页 + 播放头前后各 4 句字幕回答，只给提示与反问。
+- 流式输出，可 `Stop`；对话在同一讲内切换面板不丢，换讲清空。
+- 关键报错分开处理：Key 被拒（可「Change key」）、余额不足、请求过频、网络不通。
+
+### Key 怎么处理
+- 读者在面板里填自己的 DeepSeek Key，存 `localStorage` 的 `deepseek-api-key`。
+- **不进仓库、不打进构建产物**（打进 `dist` 就等于随服务器公开）；只发给 `api.deepseek.com`。
+- `src/lib/tutor.ts`：`readApiKey` / `saveApiKey` / `looksLikeApiKey`（粗校验 `sk-…` 形状，省一次无效往返）。
+
+### 提示词与上下文
+- `buildSystemPrompt`：讲题 / 课程 / 讲者 / 当前页 / 当前章节 + 六条行为约束（不给答案、90 词内、结尾一问、以字幕为准、错了要点名具体误解、学生坚持要答案两次才给一句关键思路）。
+- `buildContextMessage`：只带播放头前后各 4 句字幕和本页附近已有的练习题，避免整包上传。
+- 两者都是纯函数，`src/lib/tutor.test.ts` 覆盖（窗口截断、越界钳制、空字幕、远端 checkpoint 不混入）。
+
+### 回归保护
+- `e2e/tutor.spec.ts`：答错→提示→再答对→解释→交给 Tutor；带 Key 的流式回答（用 `page.route` 拦截，断言 Authorization、model、system 提示里带讲题与「Never hand over the final answer」）；401 报错文案；无 Key 时只显示填写卡。
+
 ## 0. 可自由摆放的课件板
 
 ### 功能
