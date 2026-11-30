@@ -16,7 +16,7 @@
 - **播放器** `/course/#/lecture/speyer-1a`、`/course/#/lecture/lecture-10`：课件当板，底部一条当前字幕 + 时间标尺 + 播放控制。
   - 媒体 `currentTime` 是唯一时钟；自动翻页、字幕高亮、章节状态都从它推导。
   - 右侧抽屉默认打开 Transcript（桌面）；窄屏默认收起，只留一条窄轨。轨上可切 Chapters / Transcript / Questions / Tutor / Notes，展开时主舞台让出宽度，页面不滚。
-  - **三种布局**，顶栏一键切换，选择记在 `localStorage`：`Slides`（默认，课件为主，录像是可拖动小窗）、`Video`（录像铺满，课件缩成小窗，翻页和区域红框仍跟当前句）、`Side by side`（并排，中间分隔条可拖）。底部字幕保持一条，不占主舞台。
+  - **三种布局**，顶栏一键切换，选择记在 `localStorage`：`Slides`（默认，课件为主，录像是可拖动小窗）、`Video`（录像铺满，课件缩成小窗，翻页和区域红框仍跟当前句）、`Side by side`（并排，中间分隔条可拖）。旁边的 `Highlights` 可关掉区域红框，默认开着，同样记在 `localStorage`。底部字幕保持一条，不占主舞台。
   - 手动翻页、点章节、点字幕都会 seek 到对应起点，seek 后页码与字幕重新对齐。
   - 英文逐句字幕、点句跳转、当前句滚动高亮；1× / 1.25× / 1.5×；上一页/下一页；空格与方向键。
   - **Lecture 10 自带中英双语字幕**（940 句全部有中文，来自官方双语文稿），打开即可切 `EN / 中 / 双语`；Speyer 1a 目前是英文，中文需跑 `scripts/translate_cues.py`。

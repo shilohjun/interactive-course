@@ -1,5 +1,6 @@
 import {
   parseDrawer,
+  parseHighlights,
   parseLayout,
   parseSplit,
 } from "./playerLayout";
@@ -29,6 +30,19 @@ describe("parseDrawer", () => {
     expect(parseDrawer("transcript")).toBe("transcript");
     expect(parseDrawer("questions")).toBe("questions");
     expect(parseDrawer("tutor")).toBe("tutor");
+  });
+});
+
+describe("parseHighlights", () => {
+  it("defaults to on when nothing valid is stored", () => {
+    expect(parseHighlights(null)).toBe(true);
+    expect(parseHighlights("")).toBe(true);
+    expect(parseHighlights("maybe")).toBe(true);
+  });
+
+  it("reads an explicit on or off", () => {
+    expect(parseHighlights("on")).toBe(true);
+    expect(parseHighlights("off")).toBe(false);
   });
 });
 

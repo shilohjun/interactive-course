@@ -126,4 +126,18 @@ test("a highlight ref draws its region without a lecture video", async ({ page }
   await expect(page.getByAltText(/slide 1 of 11/i)).toBeVisible();
   await expect(page.locator("[data-region='fixture-region']")).toBeVisible();
   await expect(page.getByRole("region", { name: "Transcript" }).locator("[aria-current='true']")).toBeVisible();
+
+  const highlights = page.getByRole("button", { name: "Highlights" });
+  await expect(highlights).toHaveAttribute("aria-pressed", "true");
+  await highlights.click();
+  await expect(page.locator("[data-region]")).toHaveCount(0);
+  await expect(page.getByAltText(/slide 1 of 11/i)).toBeVisible();
+
+  await page.getByRole("button", { name: "Video", exact: true }).click();
+  await expect(page.locator("[data-region]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Side by side" }).click();
+  await expect(page.locator("[data-region]")).toHaveCount(0);
+
+  await highlights.click();
+  await expect(page.locator("[data-region='fixture-region']")).toBeVisible();
 });

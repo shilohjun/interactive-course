@@ -15,9 +15,11 @@ import { regionForCue } from "../lib/highlight";
 import {
   clampSplit,
   readStoredDrawer,
+  readStoredHighlights,
   readStoredLayout,
   readStoredSplit,
   writeStoredDrawer,
+  writeStoredHighlights,
   writeStoredLayout,
   writeStoredSplit,
   type DrawerTab,
@@ -143,6 +145,7 @@ export function PlayerView({
   const [panel, setPanel] = useState<Panel>(initialPanel);
   const [layout, setLayout] = useState<PlayerLayout>(readStoredLayout);
   const [split, setSplit] = useState(readStoredSplit);
+  const [highlightsOn, setHighlightsOn] = useState(readStoredHighlights);
   const [videoOpen, setVideoOpen] = useState(false);
   const [lensOn, setLensOn] = useState(false);
   const [activeExplorable, setActiveExplorable] = useState<ExplorableRef | null>(null);
@@ -181,6 +184,10 @@ export function PlayerView({
   useEffect(() => {
     writeStoredSplit(split);
   }, [split]);
+
+  useEffect(() => {
+    writeStoredHighlights(highlightsOn);
+  }, [highlightsOn]);
 
   // A different lecture is a different conversation.
   useEffect(() => {
@@ -475,6 +482,14 @@ export function PlayerView({
         </p>
         <div className="bar-actions">
           <LayoutSwitch layout={layout} onChange={setLayout} />
+          <button
+            type="button"
+            className="highlight-toggle"
+            aria-pressed={highlightsOn}
+            onClick={() => setHighlightsOn((on) => !on)}
+          >
+            Highlights
+          </button>
           <MoreMenu actions={moreActions} active={moreActive} />
         </div>
       </header>
@@ -532,7 +547,7 @@ export function PlayerView({
                   slide={slide}
                   onIntrinsicSize={handleIntrinsicSize}
                   lens={lensOn}
-                  region={region}
+                  region={highlightsOn ? region : null}
                 />
 
                 {panel !== "questions" ? liveQuestion : null}

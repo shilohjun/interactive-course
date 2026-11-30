@@ -3,6 +3,7 @@ export type PlayerLayout = "slides" | "video" | "dual";
 export const LAYOUT_KEY = "ic:v1:player-layout";
 export const DRAWER_KEY = "ic:v1:player-drawer";
 export const SPLIT_KEY = "ic:v1:player-split";
+export const HIGHLIGHTS_KEY = "ic:v1:player-highlights";
 
 const SPLIT_MIN = 0.25;
 const SPLIT_MAX = 0.75;
@@ -37,6 +38,11 @@ export function parseSplit(value: string | null): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return 0.5;
   return Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, parsed));
+}
+
+/** Missing or unknown values stay on, which is how the player draws regions today. */
+export function parseHighlights(value: string | null): boolean {
+  return value !== "off";
 }
 
 export function clampSplit(value: number): number {
@@ -82,4 +88,12 @@ export function readStoredSplit(): number {
 
 export function writeStoredSplit(split: number): void {
   write(SPLIT_KEY, String(clampSplit(split)));
+}
+
+export function readStoredHighlights(): boolean {
+  return parseHighlights(read(HIGHLIGHTS_KEY));
+}
+
+export function writeStoredHighlights(on: boolean): void {
+  write(HIGHLIGHTS_KEY, on ? "on" : "off");
 }

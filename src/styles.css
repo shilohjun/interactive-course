@@ -664,6 +664,19 @@ select {
   font-weight: 600;
 }
 
+.bar-actions .highlight-toggle {
+  padding: 4px 8px;
+  background: var(--mat);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.bar-actions .highlight-toggle[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .drawer {
   display: flex;
   flex: none;

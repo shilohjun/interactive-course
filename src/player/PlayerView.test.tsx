@@ -78,6 +78,7 @@ function setup(overrides: Partial<Parameters<typeof PlayerView>[0]> = {}) {
   localStorage.removeItem("ic:v1:player-layout");
   localStorage.removeItem("ic:v1:player-drawer");
   localStorage.removeItem("ic:v1:player-split");
+  localStorage.removeItem("ic:v1:player-highlights");
   const props: Parameters<typeof PlayerView>[0] = {
     meta: META,
     transcript: TRANSCRIPT,
@@ -375,5 +376,38 @@ describe("player layout and drawer", () => {
     rerender(<PlayerView {...props} transcript={transcript} time={300} />);
     expect(screen.getByAltText(/slide 6 of 11/i)).toBeInTheDocument();
     expect(container.querySelector(".stage[data-layout='dual'] [data-region='approx-line']")).not.toBeNull();
+  });
+
+  it("turns region boxes off in every layout and remembers that choice", async () => {
+    const cues = TRANSCRIPT.cues.map((cue) =>
+      cue.slide === 6 ? { ...cue, highlight: { slide: 6, ref: "approx-line" } } : cue,
+    );
+    const transcript = {
+      ...TRANSCRIPT,
+      cues,
+      highlights: [{ ref: "approx-line", slide: 6, x: 0.2, y: 0.3, w: 0.4, h: 0.2 }],
+    };
+    const { container, props, unmount } = setup({ transcript });
+    const toggle = screen.getByRole("button", { name: "Highlights" });
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(container.querySelector("[data-region='approx-line']")).not.toBeNull();
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(container.querySelector("[data-region]")).toBeNull();
+    expect(screen.getByAltText(/slide 6 of 11/i)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Video" }));
+    expect(container.querySelector("[data-region]")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Side by side" }));
+    expect(container.querySelector("[data-region]")).toBeNull();
+
+    unmount();
+    const again = render(<PlayerView {...props} transcript={transcript} />);
+    expect(screen.getByRole("button", { name: "Highlights" })).toHaveAttribute("aria-pressed", "false");
+    expect(again.container.querySelector("[data-region]")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Highlights" }));
+    expect(again.container.querySelector("[data-region='approx-line']")).not.toBeNull();
   });
 });
