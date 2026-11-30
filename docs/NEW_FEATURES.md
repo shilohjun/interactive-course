@@ -55,6 +55,36 @@ python scripts/apply_checkpoints.py speyer-1a  # 只跑一讲
 ### 回归保护
 - `e2e/tutor.spec.ts`：答错→提示→再答对→解释→交给 Tutor；带 Key 的流式回答（用 `page.route` 拦截，断言 Authorization、model、system 提示里带讲题与「Never hand over the final answer」）；401 报错文案；无 Key 时只显示填写卡。
 
+## 0.3 区域级高亮（说到哪，框到哪）
+
+### 功能
+- 时钟仍决定当前页和当前句（页级高亮不变）。
+- 当前句若带 `highlight`，且课包里有同名区域，课件上叠一个红框，跟着这一句出现、下一句消失。
+- 没有 `highlights`、ref 对不上、框超出页面、或框属于另一页时，什么都不画，播放器照常翻页。
+- 红框不吃点击，拖动课件、放大镜和练习卡都还能用。
+
+### 数据
+设计里预留的是引用，不是坐标。几何放在课包的可选目录里，坐标是相对页图的 0–1 比例（左上角为原点）：
+
+```json
+{
+  "cues": [
+    {
+      "start": 12.4,
+      "end": 18.0,
+      "slide": 3,
+      "text": "A linear equation looks like this.",
+      "highlight": { "slide": 3, "ref": "formula-linear-eq" }
+    }
+  ],
+  "highlights": [
+    { "ref": "formula-linear-eq", "slide": 3, "x": 0.12, "y": 0.34, "w": 0.5, "h": 0.12 }
+  ]
+}
+```
+
+当前 Speyer 1a 与 Lecture 10 都没有区域数据，也不要填假框。播放器只在数据存在时画。
+
 ## 0. 可自由摆放的课件板
 
 ### 功能

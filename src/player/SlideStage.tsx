@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import type { LectureMeta } from "../types";
+import type { HighlightRegion, LectureMeta } from "../types";
 
 type SlideStageProps = {
   meta: LectureMeta;
@@ -9,6 +9,8 @@ type SlideStageProps = {
   onIntrinsicSize?: (width: number, height: number) => void;
   /** Show the pointer lens over this slide. */
   lens?: boolean;
+  /** Region of the current sentence, or null when this page has no region data. */
+  region?: HighlightRegion | null;
 };
 
 type LensPoint = {
@@ -25,6 +27,7 @@ export function SlideStage({
   slide,
   onIntrinsicSize,
   lens = false,
+  region = null,
 }: SlideStageProps) {
   const src = `${baseUrl}course/lectures/${meta.id}/slides/${String(slide).padStart(2, "0")}.webp`;
   const imgRef = useRef<HTMLImageElement>(null);
@@ -84,6 +87,19 @@ export function SlideStage({
           }
         }}
       />
+      {region ? (
+        <span
+          className="slide-region"
+          data-region={region.ref}
+          aria-hidden="true"
+          style={{
+            left: `${region.x * 100}%`,
+            top: `${region.y * 100}%`,
+            width: `${region.w * 100}%`,
+            height: `${region.h * 100}%`,
+          }}
+        />
+      ) : null}
       {lens && lensPoint ? (
         <span
           className="board-lens"

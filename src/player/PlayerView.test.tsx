@@ -98,7 +98,7 @@ function setup(overrides: Partial<Parameters<typeof PlayerView>[0]> = {}) {
 
 describe("PlayerView", () => {
   it("shows the slide and active caption for the current time", () => {
-    setup();
+    const { container } = setup();
     const image = screen.getByAltText(/slide 6 of 11/i);
     expect(image.getAttribute("src")).toContain("slides/06.webp");
 
@@ -107,6 +107,47 @@ describe("PlayerView", () => {
       name: /everything is approximately linear/i,
     });
     expect(active).toHaveAttribute("aria-current", "true");
+    // No region catalog: the page and the current sentence stay highlighted,
+    // and nothing is painted on the slide.
+    expect(container.querySelector("[data-region]")).toBeNull();
+  });
+
+  it("paints a region when the active cue's highlight ref resolves", () => {
+    const cues = TRANSCRIPT.cues.map((cue) =>
+      cue.slide === 6
+        ? { ...cue, highlight: { slide: 6, ref: "approx-line" } }
+        : cue,
+    );
+    const { container } = setup({
+      transcript: {
+        ...TRANSCRIPT,
+        cues,
+        highlights: [{ ref: "approx-line", slide: 6, x: 0.2, y: 0.3, w: 0.4, h: 0.2 }],
+      },
+    });
+    const mark = container.querySelector("[data-region='approx-line']");
+    expect(mark).toHaveStyle({ left: "20%", top: "30%", width: "40%", height: "20%" });
+    const captions = screen.getByRole("region", { name: /transcript/i });
+    expect(
+      within(captions).getByRole("button", { name: /everything is approximately linear/i }),
+    ).toHaveAttribute("aria-current", "true");
+  });
+
+  it("ignores region data that does not belong to the page on screen", () => {
+    const cues = TRANSCRIPT.cues.map((cue) =>
+      cue.slide === 6
+        ? { ...cue, highlight: { slide: 9, ref: "light-ray" } }
+        : cue,
+    );
+    const { container } = setup({
+      transcript: {
+        ...TRANSCRIPT,
+        cues,
+        highlights: [{ ref: "light-ray", slide: 9, x: 0.1, y: 0.1, w: 0.2, h: 0.2 }],
+      },
+    });
+    expect(screen.getByAltText(/slide 6 of 11/i)).toBeInTheDocument();
+    expect(container.querySelector("[data-region]")).toBeNull();
   });
 
   it("seeks when a chapter is clicked", async () => {
