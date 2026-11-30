@@ -1,5 +1,7 @@
 # Speyer 1a · 步步解题目草案
 
+> 历史草案。播放器不再打开外部题库。现在的题在 `data/checkpoints/speyer-1a.json`，在课件上作答。下面的 `LINALG1` 和外链不要再接回播放器。
+
 给发发：只加题数据，不改 bubujie 代码。题面语言与 1a 讲解一致（英文）。题号暂用 `LINALG1`，正式 id 出来后替换 `data/speyer-1a.timeline.json` 与 `public/course/lectures/speyer-1a/transcript.json` 里的 `problem` / `url`。
 
 ## 题目

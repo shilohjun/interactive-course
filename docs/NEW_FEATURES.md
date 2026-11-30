@@ -1,5 +1,7 @@
 # 新增功能使用说明
 
+> 用法说明，描述已经在播放器里的功能。检查点不打开新标签。Speyer 1a 没有官方中文稿，不要用下面曾经写过的翻译步骤去补 `text_zh`。索引见 [`README.md`](README.md)。
+
 ## 0.1 关键节点练习题（checkpoints）
 
 ### 功能
@@ -37,7 +39,7 @@ python scripts/apply_checkpoints.py speyer-1a  # 只跑一讲
 ## 0.2 苏格拉底式问答（Tutor 面板）
 
 ### 功能
-- 右侧面板第四个 tab：Chapters / Transcript / **Tutor** / Info。
+- Tutor 在右侧抽屉里，和 Chapters、Transcript、Questions、Notes 同一条窄轨。Info 在 More 里。
 - 按当前页 + 播放头前后各 4 句字幕回答，只给提示与反问。
 - 流式输出，可 `Stop`；对话在同一讲内切换面板不丢，换讲清空。
 - 关键报错分开处理：Key 被拒（可「Change key」）、余额不足、请求过频、网络不通。
@@ -61,7 +63,8 @@ python scripts/apply_checkpoints.py speyer-1a  # 只跑一讲
 - 时钟仍决定当前页和当前句（页级高亮不变）。
 - 当前句若带 `highlight`，且课包里有同名区域，课件上叠一个红框，跟着这一句出现、下一句消失。
 - 没有 `highlights`、ref 对不上、框超出页面、或框属于另一页时，什么都不画，播放器照常翻页。
-- 红框不吃点击，拖动课件、放大镜和练习卡都还能用。
+- 红框不吃点击，拖动课件、放大镜和练习卡都还能用。三种布局里，红框都画在当前可见的课件上。
+- 顶栏 `Highlights` 默认开着。关掉之后任何布局都不画红框，翻页和当前句不变。选择记在 `localStorage` 的 `ic:v1:player-highlights`。
 
 ### 数据
 设计里预留的是引用，不是坐标。几何放在课包的可选目录里，坐标是相对页图的 0–1 比例（左上角为原点）：
@@ -83,7 +86,17 @@ python scripts/apply_checkpoints.py speyer-1a  # 只跑一讲
 }
 ```
 
-当前 Speyer 1a 与 Lecture 10 都没有区域数据，也不要填假框。播放器只在数据存在时画。
+当前 Speyer 1a 与 Lecture 10 都没有区域数据，也不要填假框。播放器只在数据存在、且 `Highlights` 开着时画。
+
+## 0.4 三种布局和右侧抽屉
+
+### 功能
+- 顶栏 `Slides` / `Video` / `Side by side`。整页仍是 `100dvh`，不出现页面滚动。
+- `Slides` 是默认：课件铺满，录像是可拖动、可缩放的小窗。
+- `Video`：录像铺满，课件缩成小窗。翻页和区域红框仍跟着当前句。
+- `Side by side`：左右并排，中间分隔条可拖。底部字幕保持一条。
+- 右侧抽屉收起后只留窄轨；展开时主舞台让出宽度。里面是 Chapters、Transcript、Questions、Tutor、Notes。
+- 布局、抽屉和分隔比例记在 `localStorage`。
 
 ## 0. 可自由摆放的课件板
 
@@ -159,48 +172,11 @@ python scripts/apply_checkpoints.py speyer-1a  # 只跑一讲
 }
 ```
 
-### 生成中文字幕
+### 中文从哪来
 
-**已经有的**：官方范例 Lecture 10 的双语字幕来自官方时间轴，`scripts/build_lecture10_pack.py` 直接把中文写进 `text_zh`，不需要调任何 API，也不需要 key。
+Lecture 10 的双语字幕来自官方时间轴。`scripts/build_lecture10_pack.py` 直接写入 `text_zh`，不调用翻译 API。
 
-**需要新翻的**（例如 Speyer 1a 全片）：用 DeepSeek 批量翻译。
-
-**前置条件**：
-```bash
-pip install openai
-export DEEPSEEK_API_KEY=sk-xxx  # 或在 Windows: $env:DEEPSEEK_API_KEY="sk-xxx"
-```
-
-**运行翻译**：
-```bash
-python scripts/translate_cues.py \
-  public/course/lectures/speyer-1a/transcript.json \
-  public/course/lectures/speyer-1a/transcript.json
-```
-
-脚本会：
-1. 读取现有 `transcript.json`
-2. 调用 DeepSeek API 批量翻译（每批 10 条）
-3. 为每个 cue 添加 `text_zh` 字段
-4. 保存回原文件（或指定的输出文件）
-
-**参数**：
-- 温度：0.3（稳定翻译）
-- 批次大小：10 条/次
-- 模型：`deepseek-chat`
-
-**示例输出**：
-```
-Translating 171 cues...
-Batch 1/18... ✓
-Batch 2/18... ✓
-...
-Translated transcript saved to public/course/lectures/speyer-1a/transcript.json
-
-Sample translations:
-[1] EN: Hello, welcome to math 214 applied linear algebra...
-    ZH: 你好，欢迎来到数学214应用线性代数...
-```
+Speyer 1a 没有官方中文稿。110 句里已有的 10 句中文是示例，其余保持英文。不要运行 `scripts/translate_cues.py` 去补这一讲。脚本还在 `scripts/` 里，只留给将来确有审定中文稿的课，不作为本仓库的交付步骤。
 
 ### UI 组件更新
 - `src/lib/captions.ts` - 新增字幕文本提取逻辑
@@ -222,7 +198,7 @@ npm run dev  # http://localhost:5174/course/
 # - 点击字幕条右侧的 "EN / 中 / 双语" 按钮测试切换
 #   （如果还没有中文字幕，只会显示 EN 按钮）
 
-# 3. 生成中文字幕后刷新页面，三个按钮都会出现
+# 3. Lecture 10 有官方中文，三个按钮都会出现。Speyer 只有少数示例句带中文，不要为了凑按钮去机翻全片。
 ```
 
 ---
@@ -247,9 +223,9 @@ npm run dev  # http://localhost:5174/course/
 
 ## 5. 下一步
 
-- [ ] 运行翻译脚本生成 speyer-1a 的完整中文字幕（现在只有前 10 句示例）
+- [x] ~~运行翻译脚本生成 speyer-1a 的完整中文字幕~~ 不做。没有官方中文稿，不把机器翻译当成交付。
 - [ ] 手机端实际触摸验证（拖动板面、双指缩放暂未支持）
-- [ ] 为 MAT3007 课程也生成中文字幕
+- [ ] MAT3007 还没有完整课包，先不要为它做字幕
 
 ---
 

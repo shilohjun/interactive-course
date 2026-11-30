@@ -1,5 +1,7 @@
 # Lecture layers + Markdown notes — design note
 
+> Shipped design, kept as written. The filmstrip, notes, guided tour, lens, and recap are in the player. A later change windows long decks to 12 frames around the current page; Speyer's 11 pages still all show.
+
 Status: approved by 夏郡 on 2026-11-27 ("就这样"). This note records the accepted scope and the decisions made while building on the existing B player.
 
 ## Intent
