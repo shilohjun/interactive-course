@@ -9,6 +9,8 @@ type VideoPaneProps = {
   onVideoError: () => void;
   visible: boolean;
   onToggle: () => void;
+  /** Float is the small window. Fill is the main stage or a side-by-side cell. */
+  placement?: "float" | "fill";
 };
 
 type Position = { x: number; y: number };
@@ -29,6 +31,7 @@ export function VideoPane({
   onVideoError,
   visible,
   onToggle,
+  placement = "float",
 }: VideoPaneProps) {
   const pack = `${baseUrl}course/lectures/${meta.id}/`;
   const containerRef = useRef<HTMLDivElement>(null);
@@ -75,7 +78,7 @@ export function VideoPane({
 
   // A remembered position can fall outside a smaller window: pull it back in.
   useEffect(() => {
-    if (!visible) return;
+    if (placement !== "float" || !visible) return;
     // First ever open: sit at the board area's top-right, not over the transcript panel.
     if (!placedRef.current) {
       placedRef.current = true;
@@ -96,7 +99,7 @@ export function VideoPane({
       x: Math.min(Math.max(current.x, 0), maxX),
       y: Math.min(Math.max(current.y, 0), maxY),
     }));
-  }, [visible, size.width, size.height]);
+  }, [placement, visible, size.width, size.height]);
 
   // Drag handlers
   const handleDragStart = (e: React.PointerEvent) => {
@@ -186,34 +189,42 @@ export function VideoPane({
 
   // The element stays mounted even when hidden: it is the lecture's clock.
 
+  const floating = placement === "float";
+
   return (
     <div
       ref={containerRef}
-      className="video-float"
+      className={floating ? "video-float" : "video-stage"}
       hidden={!visible}
-      style={{
-        position: "fixed",
-        left: `${position.x}px`,
-        top: `${position.y}px`,
-        width: `${size.width}px`,
-        height: `${size.height}px`,
-        zIndex: 100,
-      }}
+      style={
+        floating
+          ? {
+              position: "fixed",
+              left: `${position.x}px`,
+              top: `${position.y}px`,
+              width: `${size.width}px`,
+              height: `${size.height}px`,
+              zIndex: 100,
+            }
+          : undefined
+      }
       aria-label="Lecture video"
     >
-      <header
-        className="video-float__head"
-        onPointerDown={handleDragStart}
-        onPointerMove={handleDragMove}
-        onPointerUp={handleDragEnd}
-        onPointerCancel={handleDragEnd}
-        style={{ cursor: dragRef.current ? "grabbing" : "grab" }}
-      >
-        <span>Lecture video</span>
-        <button type="button" onClick={onToggle}>
-          Hide
-        </button>
-      </header>
+      {floating ? (
+        <header
+          className="video-float__head"
+          onPointerDown={handleDragStart}
+          onPointerMove={handleDragMove}
+          onPointerUp={handleDragEnd}
+          onPointerCancel={handleDragEnd}
+          style={{ cursor: dragRef.current ? "grabbing" : "grab" }}
+        >
+          <span>Lecture video</span>
+          <button type="button" onClick={onToggle}>
+            Hide
+          </button>
+        </header>
+      ) : null}
       <video
         ref={videoRef}
         className="video-float__video"
@@ -223,24 +234,26 @@ export function VideoPane({
         preload="metadata"
         onLoadedMetadata={onLoadedMetadata}
         onError={onVideoError}
-        style={{ width: "100%", height: "calc(100% - 32px)" }}
+        style={floating ? { width: "100%", height: "calc(100% - 32px)" } : undefined}
       />
-      <div
-        className="video-float__resize-handle"
-        onPointerDown={handleResizeStart}
-        onPointerMove={handleResizeMove}
-        onPointerUp={handleResizeEnd}
-        onPointerCancel={handleResizeEnd}
-        style={{
-          position: "absolute",
-          right: 0,
-          bottom: 0,
-          width: "16px",
-          height: "16px",
-          cursor: "nwse-resize",
-        }}
-        aria-label="Resize video"
-      />
+      {floating ? (
+        <div
+          className="video-float__resize-handle"
+          onPointerDown={handleResizeStart}
+          onPointerMove={handleResizeMove}
+          onPointerUp={handleResizeEnd}
+          onPointerCancel={handleResizeEnd}
+          style={{
+            position: "absolute",
+            right: 0,
+            bottom: 0,
+            width: "16px",
+            height: "16px",
+            cursor: "nwse-resize",
+          }}
+          aria-label="Resize video"
+        />
+      ) : null}
     </div>
   );
 }

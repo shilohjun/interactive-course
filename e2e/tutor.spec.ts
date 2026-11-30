@@ -72,7 +72,7 @@ test("the tutor streams a Socratic answer and sends the slide context", async ({
   // Let the media clock publish the new time before anything reads the slide.
   await expect(page.getByAltText(/slide 2 of 11/i)).toBeVisible();
 
-  await page.locator(".player-bar").getByRole("button", { name: "Tutor" }).click();
+  await page.locator(".drawer-rail").getByRole("button", { name: "Tutor" }).click();
   const tutor = page.getByRole("region", { name: "Tutor" });
   await expect(tutor).toBeVisible();
 
@@ -111,7 +111,7 @@ test("a rejected key explains itself instead of failing silently", async ({ page
   );
 
   await openLecture(page);
-  await page.locator(".player-bar").getByRole("button", { name: "Tutor" }).click();
+  await page.locator(".drawer-rail").getByRole("button", { name: "Tutor" }).click();
   const tutor = page.getByRole("region", { name: "Tutor" });
   await tutor.getByRole("textbox", { name: "Your question" }).fill("hello");
   await tutor.getByRole("button", { name: "Ask", exact: true }).click();
@@ -122,7 +122,7 @@ test("a rejected key explains itself instead of failing silently", async ({ page
 
 test("without a key the tutor asks for one instead of erroring", async ({ page }) => {
   await openLecture(page);
-  await page.locator(".player-bar").getByRole("button", { name: "Tutor" }).click();
+  await page.locator(".drawer-rail").getByRole("button", { name: "Tutor" }).click();
   const tutor = page.getByRole("region", { name: "Tutor" });
   await expect(tutor.getByText(/connect your deepseek key/i)).toBeVisible();
   await expect(tutor.getByLabel("API key")).toBeVisible();

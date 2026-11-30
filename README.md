@@ -15,7 +15,8 @@
   - About/署名用右上角小面板打开，切课后面板跟着当前课。
 - **播放器** `/course/#/lecture/speyer-1a`、`/course/#/lecture/lecture-10`：课件当板，底部一条当前字幕 + 时间标尺 + 播放控制。
   - 媒体 `currentTime` 是唯一时钟；自动翻页、字幕高亮、章节状态都从它推导。
-  - 右侧面板默认打开 Transcript（桌面）；移动端默认收起先看板。面板可切 Chapters / Transcript / Info，关掉后板展开。
+  - 右侧抽屉默认打开 Transcript（桌面）；窄屏默认收起，只留一条窄轨。轨上可切 Chapters / Transcript / Questions / Tutor / Notes，展开时主舞台让出宽度，页面不滚。
+  - **三种布局**，顶栏一键切换，选择记在 `localStorage`：`Slides`（默认，课件为主，录像是可拖动小窗）、`Video`（录像铺满，课件缩成小窗，翻页和区域红框仍跟当前句）、`Side by side`（并排，中间分隔条可拖）。底部字幕保持一条，不占主舞台。
   - 手动翻页、点章节、点字幕都会 seek 到对应起点，seek 后页码与字幕重新对齐。
   - 英文逐句字幕、点句跳转、当前句滚动高亮；1× / 1.25× / 1.5×；上一页/下一页；空格与方向键。
   - **Lecture 10 自带中英双语字幕**（940 句全部有中文，来自官方双语文稿），打开即可切 `EN / 中 / 双语`；Speyer 1a 目前是英文，中文需跑 `scripts/translate_cues.py`。
@@ -152,7 +153,7 @@ Speyer 视频没有任何字幕轨，英文字幕由 Whisper 生成后逐句校�
 - Tutor 需要读者自备 DeepSeek Key 和一条能直连 `api.deepseek.com` 的网络；没有 Key 时面板只显示填写卡，不影响看课。
 - 高亮默认是「页级」。一句字幕可以带预留的 `highlight: { slide, ref }`，播放器只在 `transcript.highlights` 里能解析到该页的区域框时才在课件上画出红框；没有区域数据的课（当前两讲都是）仍只翻页和高亮当前句。
 - MAT3007 完整课包仍在准备中；现在只有公开许可的封面第一页。
-- 移动端同样是一屏；桌面默认打开 Transcript，移动端默认收起先看板。手机上的 Transcript/Chapters/Info 是全屏面板，关闭后回到板。
+- 移动端同样是一屏。窄屏默认收起右侧抽屉，只留窄轨；展开后主舞台让出宽度，而不是盖住整页。
 - 一屏布局的前提是 100dvh；旧版浏览器不支持 `dvh` 时用 `height:100%` 兜底。
 
 ## 目录

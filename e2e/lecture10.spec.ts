@@ -35,7 +35,7 @@ test("Lecture 10 plays, follows chapters, and offers Chinese captions", async ({
   await expect(chinese).toContainText(/[\u4e00-\u9fff]/);
 
   // Bilingual transcript lines are there too.
-  await page.locator(".player-bar").getByRole("button", { name: "Transcript" }).click();
+  await page.locator(".drawer-rail").getByRole("button", { name: "Transcript" }).click();
   const transcript = page.getByRole("region", { name: "Transcript" });
   await expect(transcript.locator(".cue__text--secondary").first()).toContainText(
     /[\u4e00-\u9fff]/,

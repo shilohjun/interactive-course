@@ -32,6 +32,8 @@ type BoardFrameProps = {
   /** Natural width / height of the slide, so resizing never distorts it. */
   ratio: number;
   label: string;
+  /** Fit the cell and ignore a remembered box. Used when the slide is not the main stage. */
+  fitted?: boolean;
   children: ReactNode;
 };
 
@@ -74,7 +76,7 @@ function isInteractive(target: EventTarget | null): boolean {
  * The slide board. It stays centred and fitted to the available space until the
  * reader touches it; from then on it floats, remembering where they put it.
  */
-export function BoardFrame({ storageKey, ratio, label, children }: BoardFrameProps) {
+export function BoardFrame({ storageKey, ratio, label, fitted = false, children }: BoardFrameProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
     mode: "move" | "resize";
@@ -86,7 +88,7 @@ export function BoardFrame({ storageKey, ratio, label, children }: BoardFramePro
   const boxRef = useRef<BoardBox | null>(box);
   const [active, setActive] = useState<"move" | "resize" | null>(null);
 
-  const floating = box !== null;
+  const floating = !fitted && box !== null;
   const safeRatio = ratio > 0 ? ratio : FALLBACK_RATIO;
 
   const persist = useCallback(
@@ -171,6 +173,7 @@ export function BoardFrame({ storageKey, ratio, label, children }: BoardFramePro
   );
 
   const beginDrag = (mode: "move" | "resize") => (event: ReactPointerEvent<HTMLElement>) => {
+    if (fitted) return;
     // The resize handle sits inside the move surface; it claims the gesture first.
     if (mode === "resize") event.stopPropagation();
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -257,6 +260,7 @@ export function BoardFrame({ storageKey, ratio, label, children }: BoardFramePro
   }, [floating, areaSize, applyBox, limits]);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (fitted) return;
     if (isInteractive(event.target)) return;
     if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
 

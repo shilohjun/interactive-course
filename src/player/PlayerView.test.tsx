@@ -75,6 +75,9 @@ const TRANSCRIPT: Transcript = {
 };
 
 function setup(overrides: Partial<Parameters<typeof PlayerView>[0]> = {}) {
+  localStorage.removeItem("ic:v1:player-layout");
+  localStorage.removeItem("ic:v1:player-drawer");
+  localStorage.removeItem("ic:v1:player-split");
   const props: Parameters<typeof PlayerView>[0] = {
     meta: META,
     transcript: TRANSCRIPT,
@@ -260,5 +263,117 @@ describe("PlayerView", () => {
     expect(within(recap).getByRole("heading", { name: /5 chapters/i })).toBeInTheDocument();
     await userEvent.click(within(recap).getByRole("button", { name: /light travels/i }));
     expect(props.onSeek).toHaveBeenCalledWith(463);
+  });
+});
+
+describe("player layout and drawer", () => {
+  it("starts on slides and switches to video and side by side from the top bar", async () => {
+    const { container } = setup();
+    const layout = screen.getByRole("group", { name: "Layout" });
+    expect(within(layout).getByRole("button", { name: "Slides" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(container.querySelector("main")).toHaveAttribute("data-layout", "slides");
+
+    await userEvent.click(within(layout).getByRole("button", { name: "Video" }));
+    expect(within(layout).getByRole("button", { name: "Video" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(container.querySelector("main")).toHaveAttribute("data-layout", "video");
+    expect(container.querySelector(".slide-pane--float")).not.toBeNull();
+    expect(container.querySelector(".stage-video video")).not.toBeNull();
+
+    await userEvent.click(within(layout).getByRole("button", { name: "Side by side" }));
+    expect(container.querySelector("main")).toHaveAttribute("data-layout", "dual");
+    expect(screen.getByRole("separator", { name: "Resize video and slides" })).toHaveAttribute(
+      "aria-valuenow",
+      "50",
+    );
+  });
+
+  it("moves the divider with the keyboard and remembers the layout", async () => {
+    const { props, unmount } = setup();
+    await userEvent.click(screen.getByRole("button", { name: "Side by side" }));
+    const separator = screen.getByRole("separator", { name: "Resize video and slides" });
+    separator.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(separator).toHaveAttribute("aria-valuenow", "55");
+
+    unmount();
+    render(<PlayerView {...props} />);
+    expect(screen.getByRole("main")).toHaveAttribute("data-layout", "dual");
+    expect(screen.getByRole("separator", { name: "Resize video and slides" })).toHaveAttribute(
+      "aria-valuenow",
+      "55",
+    );
+  });
+
+  it("collapses the drawer to a rail and opens chapters from that rail", async () => {
+    const { props } = setup();
+    expect(screen.getByRole("region", { name: /^transcript$/i })).toBeInTheDocument();
+
+    const drawer = screen.getByRole("complementary", { name: "Lecture drawer" });
+    await userEvent.click(within(drawer).getByRole("button", { name: "Transcript" }));
+    expect(screen.queryByRole("region", { name: /^transcript$/i })).toBeNull();
+    expect(drawer).toHaveAttribute("data-state", "collapsed");
+    expect(within(drawer).getByRole("button", { name: "Chapters" })).toBeInTheDocument();
+
+    await userEvent.click(within(drawer).getByRole("button", { name: "Chapters" }));
+    expect(drawer).toHaveAttribute("data-state", "open");
+    const chapters = screen.getByRole("navigation", { name: /chapters/i });
+    await userEvent.click(
+      within(chapters).getByRole("button", { name: /light travels in straight lines/i }),
+    );
+    expect(props.onSeek).toHaveBeenCalledWith(463);
+  });
+
+  it("keeps questions and the tutor inside the drawer", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    const { props } = setup({ time: 80 });
+    const drawer = screen.getByRole("complementary", { name: "Lecture drawer" });
+    await userEvent.click(within(drawer).getByRole("button", { name: "Questions" }));
+
+    const questions = screen.getByRole("region", { name: "Questions" });
+    expect(within(questions).getByRole("complementary", { name: /checkpoint question/i })).toBeTruthy();
+    expect(screen.getAllByRole("complementary", { name: /checkpoint question/i })).toHaveLength(1);
+    expect(within(questions).queryByRole("link")).toBeNull();
+
+    await userEvent.click(within(questions).getByRole("button", { name: /after slide 3/i }));
+    expect(props.onSeek).toHaveBeenCalledWith(72);
+
+    await userEvent.click(within(drawer).getByRole("button", { name: "Tutor" }));
+    const tutor = within(drawer).getByRole("region", { name: "Tutor" });
+    expect(tutor).toBeInTheDocument();
+    expect(within(tutor).queryByRole("link", { name: /http/i })).toBeNull();
+    expect(open).not.toHaveBeenCalled();
+    open.mockRestore();
+  });
+
+  it("still flips the highlighted slide from the clock in video and side-by-side layouts", async () => {
+    const cues = TRANSCRIPT.cues.map((cue) =>
+      cue.slide === 6 ? { ...cue, highlight: { slide: 6, ref: "approx-line" } } : cue,
+    );
+    const transcript = {
+      ...TRANSCRIPT,
+      cues,
+      highlights: [{ ref: "approx-line", slide: 6, x: 0.2, y: 0.3, w: 0.4, h: 0.2 }],
+    };
+    const { props, rerender, container } = setup({ transcript });
+
+    await userEvent.click(screen.getByRole("button", { name: "Video" }));
+    expect(container.querySelector(".slide-pane--float [data-region='approx-line']")).not.toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Go to slide 9" }));
+    expect(props.onSeek).toHaveBeenCalledWith(463);
+
+    rerender(<PlayerView {...props} transcript={transcript} time={463} />);
+    expect(screen.getByAltText(/slide 9 of 11/i)).toBeInTheDocument();
+    expect(container.querySelector("[data-region]")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Side by side" }));
+    rerender(<PlayerView {...props} transcript={transcript} time={300} />);
+    expect(screen.getByAltText(/slide 6 of 11/i)).toBeInTheDocument();
+    expect(container.querySelector(".stage[data-layout='dual'] [data-region='approx-line']")).not.toBeNull();
   });
 });

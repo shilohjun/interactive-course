@@ -1,9 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import type { ExplorableRef, LectureMeta, Transcript } from "../types";
 import type { CaptionLang } from "../lib/captions";
 import type { TutorMessage } from "../lib/tutor";
 import { announceBoardReady } from "../lib/openTransition";
 import { regionForCue } from "../lib/highlight";
+import {
+  clampSplit,
+  readStoredDrawer,
+  readStoredLayout,
+  readStoredSplit,
+  writeStoredDrawer,
+  writeStoredLayout,
+  writeStoredSplit,
+  type DrawerTab,
+  type PlayerLayout,
+} from "../lib/playerLayout";
 import {
   activeCueAt,
   chapterAt,
@@ -28,8 +47,22 @@ import { VideoPane } from "./VideoPane";
 import { ExplorableOverlay } from "./ExplorableOverlay";
 import { InfoPanel } from "./InfoPanel";
 import { TourCard } from "./TourCard";
+import { LayoutSwitch } from "./LayoutSwitch";
+import { LectureDrawer } from "./LectureDrawer";
+import { QuestionsPanel } from "./QuestionsPanel";
+import { SlidePane } from "./SlidePane";
 
-type Panel = "chapters" | "transcript" | "tutor" | "notes" | "info" | "recap" | null;
+type Panel = DrawerTab | null;
+
+function initialPanel(): Panel {
+  const saved = readStoredDrawer();
+  if (saved === "closed") return null;
+  if (saved) return saved;
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return "transcript";
+  }
+  return window.matchMedia("(max-width: 900px)").matches ? null : "transcript";
+}
 
 type ExplorableOrigin = { left: number; top: number; width: number; height: number };
 
@@ -107,12 +140,9 @@ export function PlayerView({
   const region = regionForCue(playingCue, transcript.highlights, slide);
   const currentChapter = chapterAt(meta.chapters, time);
 
-  const [panel, setPanel] = useState<Panel>(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return "transcript";
-    }
-    return window.matchMedia("(max-width: 900px)").matches ? null : "transcript";
-  });
+  const [panel, setPanel] = useState<Panel>(initialPanel);
+  const [layout, setLayout] = useState<PlayerLayout>(readStoredLayout);
+  const [split, setSplit] = useState(readStoredSplit);
   const [videoOpen, setVideoOpen] = useState(false);
   const [lensOn, setLensOn] = useState(false);
   const [activeExplorable, setActiveExplorable] = useState<ExplorableRef | null>(null);
@@ -128,6 +158,8 @@ export function PlayerView({
   const [tutorMessages, setTutorMessages] = useState<TutorMessage[]>([]);
   const [tutorDraft, setTutorDraft] = useState<string | null>(null);
   const playerRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const splitDrag = useRef(false);
 
   const handleIntrinsicSize = useCallback((width: number, height: number) => {
     if (width > 0 && height > 0) setSlideRatio(width / height);
@@ -137,6 +169,18 @@ export function PlayerView({
   useEffect(() => {
     localStorage.setItem("caption-lang", captionLang);
   }, [captionLang]);
+
+  useEffect(() => {
+    writeStoredLayout(layout);
+  }, [layout]);
+
+  useEffect(() => {
+    writeStoredDrawer(panel ?? "closed");
+  }, [panel]);
+
+  useEffect(() => {
+    writeStoredSplit(split);
+  }, [split]);
 
   // A different lecture is a different conversation.
   useEffect(() => {
@@ -258,7 +302,37 @@ export function PlayerView({
 
   const startTour = () => {
     onPause();
+    setLayout("slides");
     applyTourStep(0);
+  };
+
+  const onSplitKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    event.stopPropagation();
+    const delta = event.key === "ArrowRight" ? 0.05 : -0.05;
+    setSplit((current) => clampSplit(Math.round((current + delta) * 20) / 20));
+  };
+
+  const onSplitPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
+    splitDrag.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onSplitPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!splitDrag.current) return;
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
+    setSplit(clampSplit((event.clientX - rect.left) / rect.width));
+  };
+
+  const onSplitPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    splitDrag.current = false;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
   };
 
   const nextTour = () => {
@@ -323,8 +397,15 @@ export function PlayerView({
     {
       id: "video",
       label: "Lecture video",
-      checked: videoOpen,
-      onSelect: () => setVideoOpen((open) => !open),
+      checked: layout !== "slides" || videoOpen,
+      onSelect: () => {
+        if (layout !== "slides") {
+          setLayout("slides");
+          setVideoOpen(true);
+          return;
+        }
+        setVideoOpen((open) => !open);
+      },
     },
     {
       id: "info",
@@ -365,8 +446,24 @@ export function PlayerView({
   const moreActive =
     videoOpen || lensOn || tourStep !== null || panel === "info" || panel === "recap";
 
+  const liveQuestion =
+    showCheckpoint && checkpoint ? (
+      <CheckpointCard
+        checkpoint={checkpoint}
+        onAsk={askTutor}
+        onDismiss={() => dismiss(checkpointKey)}
+      />
+    ) : null;
+
+  const stageStyle: CSSProperties | undefined =
+    layout === "dual" ? ({ "--split": `${split * 100}%` } as CSSProperties) : undefined;
+
   return (
-    <main className={`player${panel ? " player--panel" : ""}`} ref={playerRef}>
+    <main
+      className={`player${panel ? " player--panel" : ""}`}
+      data-layout={layout}
+      ref={playerRef}
+    >
       <h1 className="sr-only">{meta.title}</h1>
 
       <header className="bar player-bar">
@@ -377,164 +474,162 @@ export function PlayerView({
           {meta.source.course} <span>/</span> {meta.title}
         </p>
         <div className="bar-actions">
-          <button
-            type="button"
-            className={panel === "chapters" ? "is-active" : undefined}
-            onClick={() => togglePanel("chapters")}
-            aria-expanded={panel === "chapters"}
-          >
-            Chapters
-          </button>
-          <button
-            type="button"
-            className={panel === "transcript" ? "is-active" : undefined}
-            onClick={() => togglePanel("transcript")}
-            aria-expanded={panel === "transcript"}
-          >
-            Transcript
-          </button>
-          <button
-            type="button"
-            className={panel === "tutor" ? "is-active" : undefined}
-            onClick={() => togglePanel("tutor")}
-            aria-expanded={panel === "tutor"}
-          >
-            Tutor
-          </button>
-          <button
-            type="button"
-            className={panel === "notes" ? "is-active" : undefined}
-            onClick={() => togglePanel("notes")}
-            aria-expanded={panel === "notes"}
-          >
-            Notes
-          </button>
+          <LayoutSwitch layout={layout} onChange={setLayout} />
           <MoreMenu actions={moreActions} active={moreActive} />
         </div>
       </header>
 
       <div className="player-body">
-        <div className="board-area">
-          <BoardFrame
-            storageKey={`board-box:${meta.id}`}
-            ratio={slideRatio}
-            label={`Slide ${slide} / ${meta.slides.count}`}
-          >
-            <SlideStage
+        <div className="stage" data-layout={layout} ref={stageRef} style={stageStyle}>
+          <div className="stage-video">
+            <VideoPane
               meta={meta}
               baseUrl={baseUrl}
-              slide={slide}
-              onIntrinsicSize={handleIntrinsicSize}
-              lens={lensOn}
-              region={region}
+              videoRef={videoRef}
+              onLoadedMetadata={onLoadedMetadata}
+              onVideoError={onVideoError ?? (() => {})}
+              visible={layout !== "slides" || videoOpen}
+              placement={layout === "slides" ? "float" : "fill"}
+              onToggle={() => setVideoOpen(false)}
             />
+          </div>
 
-            {showCheckpoint && checkpoint ? (
-              <CheckpointCard
-                checkpoint={checkpoint}
-                onAsk={askTutor}
-                onDismiss={() => dismiss(checkpointKey)}
-              />
-            ) : null}
-
-            {explorable ? (
-              <button
-                type="button"
-                className="try"
-                onClick={(event) =>
-                  openExplorable(explorable, event.currentTarget.getBoundingClientRect())
-                }
-              >
-                {explorable.label}
-              </button>
-            ) : null}
-          </BoardFrame>
-
-          {lensOn ? (
-            <div className="lens-hud" role="status">
-              <span className="lens-hud__title">Lens · 2×</span>
-              <span className="lens-hud__hint">Move over the slide · Esc to close</span>
-              <button type="button" onClick={() => setLensOn(false)}>
-                Close lens
-              </button>
-            </div>
+          {layout === "dual" ? (
+            <div
+              className="stage-divider"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize video and slides"
+              aria-valuemin={25}
+              aria-valuemax={75}
+              aria-valuenow={Math.round(split * 100)}
+              tabIndex={0}
+              onKeyDown={onSplitKey}
+              onPointerDown={onSplitPointerDown}
+              onPointerMove={onSplitPointerMove}
+              onPointerUp={onSplitPointerUp}
+              onPointerCancel={onSplitPointerUp}
+            />
           ) : null}
-
-          <VideoPane
-            meta={meta}
-            baseUrl={baseUrl}
-            videoRef={videoRef}
-            onLoadedMetadata={onLoadedMetadata}
-            onVideoError={onVideoError ?? (() => {})}
-            visible={videoOpen}
-            onToggle={() => setVideoOpen(false)}
-          />
 
           {mediaError ? (
             <p className="player-notice" role="status">
               Video unavailable. The slides and transcript still work.
             </p>
           ) : null}
+
+          <SlidePane floating={layout === "video"}>
+            <div className="board-area">
+              <BoardFrame
+                storageKey={`board-box:${meta.id}`}
+                ratio={slideRatio}
+                label={`Slide ${slide} / ${meta.slides.count}`}
+                fitted={layout !== "slides"}
+              >
+                <SlideStage
+                  meta={meta}
+                  baseUrl={baseUrl}
+                  slide={slide}
+                  onIntrinsicSize={handleIntrinsicSize}
+                  lens={lensOn}
+                  region={region}
+                />
+
+                {panel !== "questions" ? liveQuestion : null}
+
+                {explorable ? (
+                  <button
+                    type="button"
+                    className="try"
+                    onClick={(event) =>
+                      openExplorable(explorable, event.currentTarget.getBoundingClientRect())
+                    }
+                  >
+                    {explorable.label}
+                  </button>
+                ) : null}
+              </BoardFrame>
+
+              {lensOn ? (
+                <div className="lens-hud" role="status">
+                  <span className="lens-hud__title">Lens · 2×</span>
+                  <span className="lens-hud__hint">Move over the slide · Esc to close</span>
+                  <button type="button" onClick={() => setLensOn(false)}>
+                    Close lens
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </SlidePane>
         </div>
 
-        {panel ? (
-          <aside className={`side-panel side-panel--${panel}`}>
-            {panel === "chapters" ? (
-              <Chapters
-                chapters={meta.chapters}
-                current={currentChapter}
-                onSelect={goToChapter}
-                onClose={() => setPanel(null)}
-              />
-            ) : null}
-            {panel === "transcript" ? (
-              <Captions
-                cues={cues}
-                active={activeCue}
-                lang={captionLang}
-                onSeek={onSeek}
-                onLangChange={setCaptionLang}
-                onClose={() => setPanel(null)}
-              />
-            ) : null}
-            {panel === "tutor" ? (
-              <TutorPanel
-                meta={meta}
-                transcript={transcript}
-                time={time}
-                slide={slide}
-                chapter={currentChapter}
-                messages={tutorMessages}
-                onMessagesChange={setTutorMessages}
-                onClose={() => setPanel(null)}
-                draft={tutorDraft}
-                onDraftConsumed={() => setTutorDraft(null)}
-              />
-            ) : null}
-            {panel === "notes" ? (
-              <NotesPanel
-                lectureId={meta.id}
-                time={time}
-                onSeek={onSeek}
-                onClose={() => setPanel(null)}
-              />
-            ) : null}
-            {panel === "info" ? (
-              <InfoPanel meta={meta} pdfHref={pdfHref} onClose={() => setPanel(null)} />
-            ) : null}
-            {panel === "recap" ? (
-              <RecapPanel
-                chapters={meta.chapters}
-                current={currentChapter}
-                onSeek={(at) => {
-                  onSeek(at);
-                  setPanel(null);
-                }}
-                onClose={() => setPanel(null)}
-              />
-            ) : null}
-          </aside>
-        ) : null}
+        <LectureDrawer active={panel} onSelect={togglePanel}>
+          {panel === "chapters" ? (
+            <Chapters
+              chapters={meta.chapters}
+              current={currentChapter}
+              onSelect={goToChapter}
+              onClose={() => setPanel(null)}
+            />
+          ) : null}
+          {panel === "transcript" ? (
+            <Captions
+              cues={cues}
+              active={activeCue}
+              lang={captionLang}
+              onSeek={onSeek}
+              onLangChange={setCaptionLang}
+              onClose={() => setPanel(null)}
+            />
+          ) : null}
+          {panel === "questions" ? (
+            <QuestionsPanel
+              checkpoints={transcript.checkpoints ?? []}
+              live={liveQuestion}
+              onOpenSlide={(target) => {
+                const at = firstTimeOfSlide(cues, target);
+                if (at !== null) onSeek(at);
+              }}
+              onClose={() => setPanel(null)}
+            />
+          ) : null}
+          {panel === "tutor" ? (
+            <TutorPanel
+              meta={meta}
+              transcript={transcript}
+              time={time}
+              slide={slide}
+              chapter={currentChapter}
+              messages={tutorMessages}
+              onMessagesChange={setTutorMessages}
+              onClose={() => setPanel(null)}
+              draft={tutorDraft}
+              onDraftConsumed={() => setTutorDraft(null)}
+            />
+          ) : null}
+          {panel === "notes" ? (
+            <NotesPanel
+              lectureId={meta.id}
+              time={time}
+              onSeek={onSeek}
+              onClose={() => setPanel(null)}
+            />
+          ) : null}
+          {panel === "info" ? (
+            <InfoPanel meta={meta} pdfHref={pdfHref} onClose={() => setPanel(null)} />
+          ) : null}
+          {panel === "recap" ? (
+            <RecapPanel
+              chapters={meta.chapters}
+              current={currentChapter}
+              onSeek={(at) => {
+                onSeek(at);
+                setPanel(null);
+              }}
+              onClose={() => setPanel(null)}
+            />
+          ) : null}
+        </LectureDrawer>
       </div>
 
       <div className="player-bottom">
@@ -596,6 +691,7 @@ export function PlayerView({
             <button
               type="button"
               className="caption__open"
+              aria-label="Open transcript"
               onClick={() => togglePanel("transcript")}
             >
               Transcript
