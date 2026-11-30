@@ -1,0 +1,25 @@
+# 文档
+
+现行产品以仓库根目录的 [`README.md`](../README.md) 和 [`one-pager.md`](one-pager.md) 为准，对应 2026-11-30 的 [`47233bc`](https://github.com/shilohjun/interactive-course/commit/47233bc) 以及已合并的区域高亮（[#1](https://github.com/shilohjun/interactive-course/pull/1)）。
+
+下面分两列。历史稿留下来，是为了能看当时怎么决定的。它们里面的「新标签打开练习」「胶片条还没做」「只要英文」描述的是当时，不是现在的播放器。
+
+## 当前
+
+| 文件 | 用途 |
+| --- | --- |
+| [`one-pager.md`](one-pager.md) | 一页说明初稿。申请方向、账单数字和部分人工时间标了「待补」，不要填估算。 |
+| [`demo-script.md`](demo-script.md) | 2–3 分钟演示。练习在播放器内；胶片条已上线，长课只显示附近 12 帧。 |
+| [`NEW_FEATURES.md`](NEW_FEATURES.md) | 已上线功能怎么用：检查点、Tutor、区域高亮、可移动的板、视频小窗、字幕切换。 |
+| [`build-log.md`](build-log.md) | 2026-11-27 的构建记录。费用和若干时长仍是待补，不要在别处另造数字。 |
+
+## 历史
+
+保留，不删。读的时候先看每篇开头的说明。
+
+| 文件 | 当时写了什么 |
+| --- | --- |
+| [`../详细设计.md`](../详细设计.md) | 设计全文。2026-11-28 的 §14 作废了「新标签打开步步解」。更早的章节还写着旧流程，以及胶片条后置。 |
+| [`speyer-1a-exercise.md`](speyer-1a-exercise.md) | 曾准备交给外部题库的题面。播放器现在用 `data/checkpoints/`。 |
+| [`superpowers/plans/2026-11-27-interactive-course-monday.md`](superpowers/plans/2026-11-27-interactive-course-monday.md) | 周一实现计划。写的时候还没有 Lecture 10，练习也还是外链。 |
+| [`superpowers/specs/2026-11-27-lecture-layers-notes-design.md`](superpowers/specs/2026-11-27-lecture-layers-notes-design.md) | 胶片条、笔记、导览、放大镜的设计。这些功能已经在播放器里；长课胶片条后来收成当前页附近 12 帧。 |

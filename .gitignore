@@ -3,23 +3,35 @@ node_modules/
 dist/
 .cache/
 tools/
-public/media/
 playwright-report/
 test-results/
 *.log
 
-# Real-course materials and internal format references must not be committed
+# Lecture videos are fetched by scripts/fetch-media.sh. Never commit them.
+public/media/
+*.mp4
+
+# Real-course materials and internal notes must not be committed
 samples/mat3007-slides18/
 internal/
 
-# Internal briefing notes must not be published
+# Handoff and briefing notes stay on the local machine
+/HANDOFF.md
+/handoff.md
+/Handoff.md
 给dsh的回复.md
 
-# Local deploy staging
-.tmp-*
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+credentials.json
 
-# Local design inspection artifacts
+# Local deploy staging and design-inspection caches
+.tmp-*
 .taste-skill/
 
 # Python bytecode from the content pipeline
 __pycache__/
+*.pyc
