@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { isDrawableRegion } from "./highlight";
 import type { LectureMeta, Transcript } from "../types";
 
 const root = process.cwd();
@@ -45,6 +46,24 @@ function expectValidCheckpoints(
   }
 }
 
+/** Region boxes are optional. When a pack has them, every cue ref must resolve. */
+function expectValidHighlights(label: string, deck: LectureMeta, pack: Transcript): void {
+  const regions = pack.highlights ?? [];
+  const seen = new Set<string>();
+  for (const region of regions) {
+    expect(isDrawableRegion(region), `${label} ${region.ref}`).toBe(true);
+    expect(region.slide).toBeLessThanOrEqual(deck.slides.count);
+    const key = `${region.slide}:${region.ref}`;
+    expect(seen.has(key), `${label} duplicate ${key}`).toBe(false);
+    seen.add(key);
+  }
+  for (const cue of pack.cues) {
+    if (!cue.highlight) continue;
+    expect(cue.highlight.slide).toBe(cue.slide);
+    expect(seen.has(`${cue.highlight.slide}:${cue.highlight.ref}`)).toBe(true);
+  }
+}
+
 describe("Speyer 1a course pack", () => {
   it("has an ordered chapter list inside the deck", () => {
     expect(meta.chapters).toHaveLength(6);
@@ -83,6 +102,12 @@ describe("Speyer 1a course pack", () => {
         expect(exercise.url).toBe("");
       }
     }
+  });
+
+  it("keeps page-level cues until a real region catalog exists", () => {
+    expectValidHighlights("speyer-1a", meta, transcript);
+    expect(transcript.highlights ?? []).toHaveLength(0);
+    expect(transcript.cues.some((cue) => cue.highlight)).toBe(false);
   });
 
   it("ships well-formed checkpoints that do not collide with the explorable", () => {
@@ -138,6 +163,12 @@ describe("Lecture 10 course pack", () => {
 
   it("ships well-formed checkpoints", () => {
     expectValidCheckpoints("lecture-10", lecture10, lecture10Transcript);
+  });
+
+  it("keeps page-level cues until a real region catalog exists", () => {
+    expectValidHighlights("lecture-10", lecture10, lecture10Transcript);
+    expect(lecture10Transcript.highlights ?? []).toHaveLength(0);
+    expect(lecture10Transcript.cues.some((cue) => cue.highlight)).toBe(false);
   });
 
   it("ships one slide image per page and a deck to download", () => {

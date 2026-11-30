@@ -150,7 +150,7 @@ Speyer 视频没有任何字幕轨，英文字幕由 Whisper 生成后逐句校�
 - Speyer 1a 目前只有英文；前 10 句带示例中文。要全片中文字幕，跑 `scripts/translate_cues.py`（需 `DEEPSEEK_API_KEY`）。
 - Lecture 10 没有配探索小样（`explorables` 为空数组），但有 4 道练习题；Speyer 1a 有 3 道（第 2、9、11 页）。
 - Tutor 需要读者自备 DeepSeek Key 和一条能直连 `api.deepseek.com` 的网络；没有 Key 时面板只显示填写卡，不影响看课。
-- 高亮做到「页级」；区域级高亮字段已预留（`highlight`），尚未实现。
+- 高亮默认是「页级」。一句字幕可以带预留的 `highlight: { slide, ref }`，播放器只在 `transcript.highlights` 里能解析到该页的区域框时才在课件上画出红框；没有区域数据的课（当前两讲都是）仍只翻页和高亮当前句。
 - MAT3007 完整课包仍在准备中；现在只有公开许可的封面第一页。
 - 移动端同样是一屏；桌面默认打开 Transcript，移动端默认收起先看板。手机上的 Transcript/Chapters/Info 是全屏面板，关闭后回到板。
 - 一屏布局的前提是 100dvh；旧版浏览器不支持 `dvh` 时用 `height:100%` 兜底。

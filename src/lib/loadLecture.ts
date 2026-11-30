@@ -34,6 +34,7 @@ export async function loadLecture(id: string): Promise<LectureData> {
     exercises: rawTranscript.exercises ?? [],
     explorables: rawTranscript.explorables ?? [],
     checkpoints: rawTranscript.checkpoints ?? [],
+    highlights: Array.isArray(rawTranscript.highlights) ? rawTranscript.highlights : [],
   };
 
   return { meta, transcript };

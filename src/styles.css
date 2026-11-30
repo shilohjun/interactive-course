@@ -631,6 +631,16 @@ select {
   object-fit: contain;
 }
 
+/* Region of the sentence currently playing. Percentages track the slide image. */
+.slide-region {
+  position: absolute;
+  z-index: 2;
+  border: 2px solid var(--math-red);
+  border-radius: 3px;
+  background: rgba(192, 57, 43, 0.16);
+  pointer-events: none;
+}
+
 .side-panel {
   display: flex;
   flex: none;
