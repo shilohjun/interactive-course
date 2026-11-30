@@ -76,7 +76,7 @@ describe("CourseMapView", () => {
     renderView();
     await userEvent.click(screen.getByRole("button", { name: "Next course" }));
     expect(screen.getByText(/1b · solving linear systems/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^in preparation$/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^coming soon$/i })).toBeDisabled();
   });
 
   it("opens the About panel on the same screen", async () => {

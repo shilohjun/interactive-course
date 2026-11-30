@@ -19,7 +19,7 @@ function Cover({ card, active = false }: { card: ShelfCard; active?: boolean }) 
         </span>
       )}
       {card.status === "soon" && card.cover.src ? (
-        <span className="cover-badge">In preparation</span>
+        <span className="cover-badge">Coming soon</span>
       ) : null}
       {active && card.status === "live" ? (
         <span className="cover-play" aria-hidden="true">
@@ -75,6 +75,7 @@ export function CourseMapView({ data }: { data: CourseIndex }) {
   const card = data.shelf[active];
   const left = data.shelf[(active + total - 1) % total];
   const right = data.shelf[(active + 1) % total];
+  const shelfMeta = [card.institution, card.code].map((part) => part.trim()).filter(Boolean);
 
   const go = (direction: 1 | -1) => {
     setActive((index) => (index + direction + total) % total);
@@ -158,9 +159,7 @@ export function CourseMapView({ data }: { data: CourseIndex }) {
           onClick={openActive}
           disabled={card.status !== "live"}
           aria-label={
-            card.status === "live"
-              ? `Open ${card.title}`
-              : `${card.course}, in preparation`
+            card.status === "live" ? `Open ${card.title}` : `${card.title}. Coming soon`
           }
         >
           <Cover card={card} active />
@@ -198,12 +197,10 @@ export function CourseMapView({ data }: { data: CourseIndex }) {
       </section>
 
       <section className="shelf-info">
-        <p className="shelf-meta">
-          {card.institution} · {card.code}
-        </p>
+        {shelfMeta.length > 0 ? <p className="shelf-meta">{shelfMeta.join(" · ")}</p> : null}
         <h1>{card.course}</h1>
         <p className="shelf-sub">{card.title}</p>
-        <p className="shelf-by">{card.instructor}</p>
+        {card.instructor.trim() ? <p className="shelf-by">{card.instructor}</p> : null}
         {card.status === "live" ? (
           <a
             className="cta"
@@ -217,7 +214,7 @@ export function CourseMapView({ data }: { data: CourseIndex }) {
           </a>
         ) : (
           <button type="button" className="cta cta--disabled" disabled>
-            In preparation
+            Coming soon
           </button>
         )}
       </section>
