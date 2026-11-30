@@ -30,10 +30,20 @@ deploy/         只服务本项目的 nginx 片段、systemd 单元、部署脚�
 docs/           当前说明和保留的历史稿。索引见 docs/README.md
 e2e/            Playwright 端到端
 samples/        已公开的原始课件。MAT3007 完整 PDF 在 samples/mat3007-slides18/，该目录被 gitignore
+.cursor/skills/ 两份可复用的 Cursor 项目技能。见下方「助手技能」
 详细设计.md      设计史。现行行为以本 README 和 docs/one-pager.md 为准
 ```
 
 不要提交 `node_modules/`、`dist/`、`.cache/`、`test-results/`、`tools/`、`.taste-skill/`、`internal/`、根目录的 `HANDOFF.md`，以及任何 mp4、`.env` 或密钥。规则在 [`.gitignore`](.gitignore)。
+
+## 助手技能
+
+仓库里放了两份可复用的助手技能，跟代码一起提交，给 Cursor 用。打开本仓库时，[`.cursor/skills/`](.cursor/skills/) 里的项目技能就可以用。任务对得上哪一份，助手按那份 `SKILL.md` 做。
+
+- **做课包**：[`.cursor/skills/build-lecture-pack/SKILL.md`](.cursor/skills/build-lecture-pack/SKILL.md)。往播放器里加一讲，或把一讲做完：课包要有货架条目、带时间的字幕、页图和录像，检查点、探索小样或区域高亮可以选做。
+- **部署**：[`.cursor/skills/deploy-interactive-course/SKILL.md`](.cursor/skills/deploy-interactive-course/SKILL.md)。把本地预览和/或线上 `/course` 更新到指定的 git 提交。合并之后要发布、重新部署或同步这门课，也用这份。
+
+部署这份只给已经能用提交者那台 Windows 电脑、也能连上课程服务器的人。里面没有密码，也没有密钥。
 
 ## 安装、运行、测试
 

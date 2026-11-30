@@ -12,6 +12,8 @@
 | [`demo-script.md`](demo-script.md) | 2–3 分钟演示。练习在播放器内；胶片条已上线，长课只显示附近 12 帧。 |
 | [`NEW_FEATURES.md`](NEW_FEATURES.md) | 已上线功能怎么用：检查点、Tutor、区域高亮与 Highlights 开关、三种一屏布局、右侧抽屉、可移动的板、视频小窗、字幕切换。 |
 | [`build-log.md`](build-log.md) | 2026-11-27 的构建记录。费用和若干时长仍是待补，不要在别处另造数字。 |
+| [`.cursor/skills/build-lecture-pack/SKILL.md`](../.cursor/skills/build-lecture-pack/SKILL.md) | 做课包。往播放器里加一讲，或把一讲做完。打开本仓库时，助手按这份做。说明见根目录 [`README.md`](../README.md#助手技能)。 |
+| [`.cursor/skills/deploy-interactive-course/SKILL.md`](../.cursor/skills/deploy-interactive-course/SKILL.md) | 部署。把本地预览和/或线上 `/course` 更新到指定提交。只给已经能用提交者那台 Windows 电脑、也能连上课程服务器的人。里面没有密码，也没有密钥。 |
 
 ## 历史
 
