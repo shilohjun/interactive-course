@@ -49,7 +49,7 @@ npm run build    # 产物在 dist/，base 固定为 /course/
 
 开发服务器只听 `localhost`。5174 上如果还挂着旧的 Vite，先停掉再开，否则浏览器会拿到旧的 CSS。
 
-在 `47233bc` 这一版，单元和组件测试约 91 个，Playwright 约 16 条。以你本机 `npm test` 和 `npm run e2e` 的输出为准。
+区域高亮合入 master 之后，单元和组件测试约 103 个，Playwright 约 17 条。以你本机 `npm test` 和 `npm run e2e` 的输出为准。
 
 没有录像时播放器会显示 “Video unavailable”。幻灯片和字幕仍然可用。录像不要放进 git：
 
@@ -75,7 +75,7 @@ bash scripts/fetch-media.sh
 
 探索小样「局部近似线性」在 Speyer 第 6 页。打开时暂停，关闭后回到原秒。
 
-高亮是页级：当前页和当前句。区域级字段已预留，这一版还不会在页上画框。
+页级高亮一直都在：当前页和当前句跟着时钟走。一句字幕还可以带 `highlight: { slide, ref }`。播放器只在 `transcript.highlights` 里能解析到该页的区域框时，才在课件上画红框。Speyer 1a 和 Lecture 10 都还没有区域数据，所以这两讲仍然只翻页、高亮当前句。数据格式写在 [`docs/NEW_FEATURES.md`](docs/NEW_FEATURES.md)。
 
 ## Tutor 的 Key
 
@@ -132,7 +132,7 @@ Speyer 的翻页点在 `data/speyer-1a.timeline.json` 的 `slideStarts`：`[0, 3
 ## 已知限制
 
 - Speyer 字幕是转写后逐句校对的。数学符号写成文字，个别句子会在翻页处断开。没有官方中文稿。
-- 高亮是页级。区域级字段已预留，还没有作为可演示能力交付。
+- 两讲都没有区域框数据，演示时看不到红框。播放器已经会画：一句字幕的 `highlight.ref` 对上 `transcript.highlights` 里的框，才会画在当前页上。
 - MAT3007 完整课包还没有。
 - 移动端能用，布局按桌面优先。窄屏上侧栏是全屏面板。
 - 一屏依赖 `100dvh`。不支持 `dvh` 的旧浏览器用 `height: 100%`。

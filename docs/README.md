@@ -1,6 +1,6 @@
 # 文档
 
-现行产品以仓库根目录的 [`README.md`](../README.md) 和 [`one-pager.md`](one-pager.md) 为准，对应 2026-11-30 的 [`47233bc`](https://github.com/shilohjun/interactive-course/commit/47233bc)。
+现行产品以仓库根目录的 [`README.md`](../README.md) 和 [`one-pager.md`](one-pager.md) 为准，对应 2026-11-30 的 [`47233bc`](https://github.com/shilohjun/interactive-course/commit/47233bc) 以及已合并的区域高亮（[#1](https://github.com/shilohjun/interactive-course/pull/1)）。
 
 下面分两列。历史稿留下来，是为了能看当时怎么决定的。它们里面的「新标签打开练习」「胶片条还没做」「只要英文」描述的是当时，不是现在的播放器。
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | [`one-pager.md`](one-pager.md) | 一页说明初稿。申请方向、账单数字和部分人工时间标了「待补」，不要填估算。 |
 | [`demo-script.md`](demo-script.md) | 2–3 分钟演示。练习在播放器内；胶片条已上线，长课只显示附近 12 帧。 |
-| [`NEW_FEATURES.md`](NEW_FEATURES.md) | 已上线功能怎么用：检查点、Tutor、可移动的板、视频小窗、字幕切换。 |
+| [`NEW_FEATURES.md`](NEW_FEATURES.md) | 已上线功能怎么用：检查点、Tutor、区域高亮、可移动的板、视频小窗、字幕切换。 |
 | [`build-log.md`](build-log.md) | 2026-11-27 的构建记录。费用和若干时长仍是待补，不要在别处另造数字。 |
 
 ## 历史

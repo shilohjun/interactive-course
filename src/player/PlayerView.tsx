@@ -3,6 +3,7 @@ import type { ExplorableRef, LectureMeta, Transcript } from "../types";
 import type { CaptionLang } from "../lib/captions";
 import type { TutorMessage } from "../lib/tutor";
 import { announceBoardReady } from "../lib/openTransition";
+import { regionForCue } from "../lib/highlight";
 import {
   activeCueAt,
   chapterAt,
@@ -100,9 +101,10 @@ export function PlayerView({
 }: PlayerViewProps) {
   const cues = transcript.cues;
   const slide = slideAt(cues, time);
+  const playingCue = activeCueAt(cues, time);
   const activeCue =
-    activeCueAt(cues, time) ??
-    (cues.length > 0 && time < cues[0].start ? cues[0] : null);
+    playingCue ?? (cues.length > 0 && time < cues[0].start ? cues[0] : null);
+  const region = regionForCue(playingCue, transcript.highlights, slide);
   const currentChapter = chapterAt(meta.chapters, time);
 
   const [panel, setPanel] = useState<Panel>(() => {
@@ -424,6 +426,7 @@ export function PlayerView({
               slide={slide}
               onIntrinsicSize={handleIntrinsicSize}
               lens={lensOn}
+              region={region}
             />
 
             {showCheckpoint && checkpoint ? (

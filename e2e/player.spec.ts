@@ -103,4 +103,27 @@ test("a missing video leaves slides and captions usable", async ({ page }) => {
   await expect(page.getByText(/video unavailable/i)).toBeVisible();
   await expect(page.getByAltText(/slide 1 of 11/i)).toBeVisible();
   await expect(page.getByRole("region", { name: "Transcript" })).toBeVisible();
+  // This pack has no region catalog, so the player stays page-level.
+  await expect(page.locator("[data-region]")).toHaveCount(0);
+});
+
+test("a highlight ref draws its region without a lecture video", async ({ page }) => {
+  await page.route("**/media/*.mp4", (route) => route.abort());
+  await page.route("**/lectures/speyer-1a/transcript.json", async (route) => {
+    const response = await route.fetch();
+    const pack = await response.json();
+    const cue = pack.cues[0];
+    cue.start = 0;
+    cue.highlight = { slide: cue.slide, ref: "fixture-region" };
+    pack.highlights = [
+      { ref: "fixture-region", slide: cue.slide, x: 0.08, y: 0.22, w: 0.42, h: 0.16 },
+    ];
+    await route.fulfill({ json: pack });
+  });
+
+  await page.goto("/course/#/lecture/speyer-1a");
+  await expect(page.getByText(/video unavailable/i)).toBeVisible();
+  await expect(page.getByAltText(/slide 1 of 11/i)).toBeVisible();
+  await expect(page.locator("[data-region='fixture-region']")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Transcript" }).locator("[aria-current='true']")).toBeVisible();
 });

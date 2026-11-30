@@ -1,3 +1,25 @@
+/**
+ * Reserved cue field from the design notes. `ref` names a region in
+ * `Transcript.highlights`; it does not carry geometry itself.
+ */
+export type CueHighlight = {
+  slide: number;
+  ref: string;
+};
+
+/**
+ * A named area of a slide. `x`, `y`, `w`, and `h` are fractions of the slide
+ * image, origin at the top-left, each edge inside the page.
+ */
+export type HighlightRegion = {
+  ref: string;
+  slide: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+};
+
 export type Cue = {
   start: number;
   end: number;
@@ -5,6 +27,7 @@ export type Cue = {
   text: string;
   text_zh?: string;
   chapter?: string;
+  highlight?: CueHighlight;
 };
 
 export type Chapter = {
@@ -73,6 +96,8 @@ export type Transcript = {
   exercises: Exercise[];
   explorables: ExplorableRef[];
   checkpoints?: Checkpoint[];
+  /** Optional region catalog. Lectures without it stay page-level only. */
+  highlights?: HighlightRegion[];
 };
 
 export type ShelfCover = {
