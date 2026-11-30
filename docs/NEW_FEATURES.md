@@ -1,5 +1,7 @@
 # 新增功能使用说明
 
+> 用法说明，描述已经在播放器里的功能。检查点不打开新标签。Speyer 1a 没有官方中文稿，不要用下面曾经写过的翻译步骤去补 `text_zh`。索引见 [`README.md`](README.md)。
+
 ## 0.1 关键节点练习题（checkpoints）
 
 ### 功能
@@ -129,48 +131,11 @@ python scripts/apply_checkpoints.py speyer-1a  # 只跑一讲
 }
 ```
 
-### 生成中文字幕
+### 中文从哪来
 
-**已经有的**：官方范例 Lecture 10 的双语字幕来自官方时间轴，`scripts/build_lecture10_pack.py` 直接把中文写进 `text_zh`，不需要调任何 API，也不需要 key。
+Lecture 10 的双语字幕来自官方时间轴。`scripts/build_lecture10_pack.py` 直接写入 `text_zh`，不调用翻译 API。
 
-**需要新翻的**（例如 Speyer 1a 全片）：用 DeepSeek 批量翻译。
-
-**前置条件**：
-```bash
-pip install openai
-export DEEPSEEK_API_KEY=sk-xxx  # 或在 Windows: $env:DEEPSEEK_API_KEY="sk-xxx"
-```
-
-**运行翻译**：
-```bash
-python scripts/translate_cues.py \
-  public/course/lectures/speyer-1a/transcript.json \
-  public/course/lectures/speyer-1a/transcript.json
-```
-
-脚本会：
-1. 读取现有 `transcript.json`
-2. 调用 DeepSeek API 批量翻译（每批 10 条）
-3. 为每个 cue 添加 `text_zh` 字段
-4. 保存回原文件（或指定的输出文件）
-
-**参数**：
-- 温度：0.3（稳定翻译）
-- 批次大小：10 条/次
-- 模型：`deepseek-chat`
-
-**示例输出**：
-```
-Translating 171 cues...
-Batch 1/18... ✓
-Batch 2/18... ✓
-...
-Translated transcript saved to public/course/lectures/speyer-1a/transcript.json
-
-Sample translations:
-[1] EN: Hello, welcome to math 214 applied linear algebra...
-    ZH: 你好，欢迎来到数学214应用线性代数...
-```
+Speyer 1a 没有官方中文稿。110 句里已有的 10 句中文是示例，其余保持英文。不要运行 `scripts/translate_cues.py` 去补这一讲。脚本还在 `scripts/` 里，只留给将来确有审定中文稿的课，不作为本仓库的交付步骤。
 
 ### UI 组件更新
 - `src/lib/captions.ts` - 新增字幕文本提取逻辑
@@ -192,7 +157,7 @@ npm run dev  # http://localhost:5174/course/
 # - 点击字幕条右侧的 "EN / 中 / 双语" 按钮测试切换
 #   （如果还没有中文字幕，只会显示 EN 按钮）
 
-# 3. 生成中文字幕后刷新页面，三个按钮都会出现
+# 3. Lecture 10 有官方中文，三个按钮都会出现。Speyer 只有少数示例句带中文，不要为了凑按钮去机翻全片。
 ```
 
 ---
@@ -217,9 +182,9 @@ npm run dev  # http://localhost:5174/course/
 
 ## 5. 下一步
 
-- [ ] 运行翻译脚本生成 speyer-1a 的完整中文字幕（现在只有前 10 句示例）
+- [x] ~~运行翻译脚本生成 speyer-1a 的完整中文字幕~~ 不做。没有官方中文稿，不把机器翻译当成交付。
 - [ ] 手机端实际触摸验证（拖动板面、双指缩放暂未支持）
-- [ ] 为 MAT3007 课程也生成中文字幕
+- [ ] MAT3007 还没有完整课包，先不要为它做字幕
 
 ---
 

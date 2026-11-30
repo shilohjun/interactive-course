@@ -1,5 +1,7 @@
 # Interactive Course — Speyer 1a Monday Demo Implementation Plan
 
+> Historical plan, kept as written. It predates the in-player checkpoints, the Tutor panel, and the Lecture 10 pack. Exercises are no longer external links. Current behavior is `README.md` and `docs/one-pager.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Ship a shared course player with the complete Speyer 1a lecture pack, a draggable "locally approximately linear" explorable, and a one-click exercise entry, deployed as a static site under `/course/`.
