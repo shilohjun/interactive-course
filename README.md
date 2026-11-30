@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | Speyer 1a · Math 214（密歇根，David E. Speyer） | 可进入 | 约 14:01，11 页，6 章，110 句英文字幕（其中 10 句带示例中文）。含探索小样「局部近似线性」。 |
 | Lecture 10 · Multimodal LLMs（港中深 CSC5051，Benyou Wang） | 可进入 | 官方范例课包。约 1:47:16，134 页，9 章，940 句中英字幕，沿用官方逐句时间轴。 |
-| MAT3007（港中深，Rui Chen） | 准备中 | 只能在货架上看到封面。完整课包还没有。封面第一页已获公开许可。 |
+| 第三格 | Coming soon | 英文占位，不能进入。不指向某一门具体的课，也没有封面。 |
 
 ## 目录
 
@@ -105,7 +105,7 @@ Tutor 用读者自己的 DeepSeek Key。Key 只存在这台浏览器的 `localSt
 public/course/course.json
 public/course/lectures/speyer-1a/     meta.json、transcript.json、slides/、slides.pdf、poster.jpg
 public/course/lectures/lecture-10/    同上，134 页
-public/course/lectures/mat3007/slides/01.webp
+public/course/lectures/mat3007/slides/01.webp  # 文件仍在仓库里，货架不再使用
 public/media/*.mp4                    不进 git
 ```
 
@@ -145,12 +145,12 @@ Speyer 的翻页点在 `data/speyer-1a.timeline.json` 的 `slideStarts`：`[0, 3
 
 - Speyer Math 214 的材料是公开的，但没有 Creative Commons 声明。使用时署名并链回课程页和原视频，不暗示官方授权。
 - Lecture 10 使用已公开的课件、讲稿时间轴和 AI 讲解录像，署名并链回[原讲页](https://nlp-course-cuhksz.github.io/lecture10.html)。不克隆教师声线。录像不进仓库。
-- MAT3007 `slides18` 已获 2026-11-27 的公开许可。现在只放第一页做封面，署名 Rui Chen / CUHK-Shenzhen，不声明 CC 许可。
+- 货架第三格是英文占位 “Coming soon”，不能进入，也不展示某一门待上线的课。
 
 ## 已知限制
 
 - Speyer 字幕是转写后逐句校对的。数学符号写成文字，个别句子会在翻页处断开。没有官方中文稿。
 - 两讲都没有区域框数据，演示时看不到红框。播放器已经会画：一句字幕的 `highlight.ref` 对上 `transcript.highlights` 里的框，且顶栏 `Highlights` 开着，才会画在当前页上。三种布局都一样。
-- MAT3007 完整课包还没有。
+- 货架第三格是 “Coming soon” 占位，不能进入。
 - 移动端能用。窄屏默认收起右侧抽屉，只留窄轨；展开后主舞台让出宽度，页面不滚。
 - 一屏依赖 `100dvh`。不支持 `dvh` 的旧浏览器用 `height: 100%`。

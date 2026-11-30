@@ -184,8 +184,7 @@ def write_course_json() -> None:
     site = current["site"]
     site["attribution"] = (
         "Math 214 © David E. Speyer, University of Michigan, used with attribution and linked back; no Creative Commons license is claimed. "
-        "Lecture 10 © Benyou Wang, CUHK-Shenzhen, official example course pack, linked back to the original lecture page. "
-        "MAT3007 © Rui Chen, CUHK-Shenzhen, used with attribution for this course demo."
+        "Lecture 10 © Benyou Wang, CUHK-Shenzhen, official example course pack, linked back to the original lecture page."
     )
     lecture_card = {
         "id": "lecture-10",
