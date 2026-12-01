@@ -1,6 +1,6 @@
 # 一页说明（初稿）
 
-提交前请夏郡补上标为「待补」的项：申请方向、个人贡献细节、实际人工时间，并把费用换成账单数字。本稿按 2026-11-30 整理，计入已合并的区域高亮（[#1](https://github.com/shilohjun/interactive-course/pull/1)）、文档整理（[#2](https://github.com/shilohjun/interactive-course/pull/2)）和播放器三种布局、右侧抽屉、Highlights 开关（[#3](https://github.com/shilohjun/interactive-course/pull/3)）。
+本稿按 2026-12-01 整理，计入已合并的区域高亮（[#1](https://github.com/shilohjun/interactive-course/pull/1)）、文档整理（[#2](https://github.com/shilohjun/interactive-course/pull/2)）、播放器三种布局、右侧抽屉、Highlights 开关（[#3](https://github.com/shilohjun/interactive-course/pull/3)）、课包与部署技能（[#4](https://github.com/shilohjun/interactive-course/pull/4)），以及货架 Coming soon 占位（[#5](https://github.com/shilohjun/interactive-course/pull/5)）。
 
 - Demo：http://101.33.230.189/course/（请用 http）
 - 仓库：https://github.com/shilohjun/interactive-course
@@ -24,15 +24,16 @@
 
 ## 个人贡献
 
-- **夏郡**：方向与范围确认、与老师沟通、最终把关。细节待补。
-- **协助（发发、大侠）**：约束与方案审阅、云服务器部署、文档与提交材料整理。不把密钥写入仓库。时长待补。
-- **dsh（DeepSeek Harness）**：播放器与课包格式的早期实现、转写与对齐流水线、探索小样、测试骨架、部署文件。
+- **夏郡**：选题与范围确认、与老师沟通、演示和提交把关。若还有要写明的个人工作，细节待补。
+- **协助（Grok Bot）**：约束与方案审阅、云服务器部署、文档与提交材料整理。不把密钥写入仓库。时长待补。
+- **dsh（DeepSeek Harness）**：播放器与课包格式的实现、转写与对齐流水线、探索小样、测试骨架、部署文件。
 
 ## AI 工具与费用
 
 | 工具 | 用途 | 费用 |
 | --- | --- | --- |
-| DeepSeek Harness（deepseek-flash） | 需求梳理、代码、测试、内容流水线、文档 | 订阅制，按会话计；账单待补 |
+| DeepSeek Harness（deepseek-flash） | 需求梳理、代码、测试、内容流水线、文档 | 订阅制，按会话计；账单待对账后补入实际数字 |
+| Grok Bot | 方案审阅、部署协调、文档与提交材料 | 待补 |
 | faster-whisper `medium.en`（CPU int8） | Speyer 英文字幕转写 | 本地运行，0 |
 | PyMuPDF、Pillow、ffmpeg | 页图、抽帧、音频 | 本地运行，0 |
 | Playwright | 端到端验证 | 本地运行，0 |
@@ -43,8 +44,8 @@ Lecture 10 使用已公开的原讲解和官方字幕，没有另做配音。
 ## 实际人工时间
 
 - 2026-11-27 讨论与确认（夏郡）：待补。
-- 2026-11-27 实现（dsh 会话，见 `docs/build-log.md`）：约 1.5 小时墙钟，含内容生产与验证，不含等待回复的间隔。
-- 2026-11-28 至 11-30（检查点、提问、课件分层、Lecture 10 课包、胶片条窗口、部署与文档）：待补。
+- 2026-11-27 实现（dsh 会话，见 `docs/build-log.md`）：11:24–12:10 范围讨论 46 分钟；15:30–16:10 环境、转写与初版播放器 40 分钟；19:20–19:40 与 20:00–20:20 一屏货架与播放器改版共 40 分钟。日志墙钟合计约 2 小时 6 分钟，含内容生产与验证，不含等待回复的间隔。Speyer 内容生产实测：录像下载约 20 秒，Whisper 约 6 分钟（不含首次下载模型），翻页检测与核对约 10 分钟，字幕校对约 15 分钟，11 页 WebP 约 1 秒。
+- 2026-11-28 至 11-30：检查点、播放器内提问、课件分层、Lecture 10 官方课包、胶片条窗口、三种布局与抽屉、Highlights 开关、货架 Coming soon、部署与文档。上述工作已合进 master（PR #1–#5），但没有按小时记时，时长待补。
 - 协助方审阅与部署：待补。
 
 ## 无 AI 人月拆解

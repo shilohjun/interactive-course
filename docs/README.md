@@ -1,6 +1,6 @@
 # 文档
 
-现行产品以仓库根目录的 [`README.md`](../README.md) 和 [`one-pager.md`](one-pager.md) 为准，对应 2026-11-30 的 [`47233bc`](https://github.com/shilohjun/interactive-course/commit/47233bc)，以及已合并的区域高亮（[#1](https://github.com/shilohjun/interactive-course/pull/1)）、文档整理（[#2](https://github.com/shilohjun/interactive-course/pull/2)）和播放器三种布局、右侧抽屉、Highlights 开关（[#3](https://github.com/shilohjun/interactive-course/pull/3)）。
+现行产品以仓库根目录的 [`README.md`](../README.md) 和 [`one-pager.md`](one-pager.md) 为准。一页说明按 2026-12-01 整理，计入已合并的区域高亮（[#1](https://github.com/shilohjun/interactive-course/pull/1)）、文档整理（[#2](https://github.com/shilohjun/interactive-course/pull/2)）、播放器三种布局、右侧抽屉、Highlights 开关（[#3](https://github.com/shilohjun/interactive-course/pull/3)）、课包与部署技能（[#4](https://github.com/shilohjun/interactive-course/pull/4)），以及货架 Coming soon 占位（[#5](https://github.com/shilohjun/interactive-course/pull/5)）。
 
 下面分两列。历史稿留下来，是为了能看当时怎么决定的。它们里面的「新标签打开练习」「胶片条还没做」「只要英文」描述的是当时，不是现在的播放器。
 
